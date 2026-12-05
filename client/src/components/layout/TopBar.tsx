@@ -53,10 +53,20 @@ export default function TopBar({ currentSection }: { currentSection: string }) {
             <div className="staff-note">
               {staff.full_name} ({staff.role})
             </div>
-            <button className="btn-icon" title="Lock" onClick={handleLock}>
+            <button
+              className="btn-icon"
+              title="Lock"
+              onClick={handleLock}
+              style={{ marginLeft: 10, padding: '4px 10px', fontSize: 12 }}
+            >
               Lock
             </button>
-            <button className="btn-icon" title="Sign out" onClick={handleSignOut}>
+            <button
+              className="btn-icon"
+              title="Sign out"
+              onClick={handleSignOut}
+              style={{ marginLeft: 6, padding: '4px 10px', fontSize: 12 }}
+            >
               Sign out
             </button>
           </>

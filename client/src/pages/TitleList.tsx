@@ -206,8 +206,9 @@ export default function TitleList() {
             <th>Authors</th>
             <th>ISBN</th>
             <th>Subject</th>
+            <th>Publisher</th>
             <th>Year</th>
-            <th>Copies</th>
+            <th>Language</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -218,11 +219,10 @@ export default function TitleList() {
               <td>{t.authors}</td>
               <td>{t.isbn ?? '—'}</td>
               <td>{t.subject ?? '—'}</td>
+              <td>{t.publisher ?? '—'}</td>
               <td>{t.publication_year ?? '—'}</td>
-              <td>{t.copies.length}</td>
-              <td>
-                {t.copies.map((c) => `${c.accession_number} (${c.status})`).join(', ') || '—'}
-              </td>
+              <td>{t.language ?? '—'}</td>
+              <td>—</td>
             </tr>
           ))}
         </tbody>

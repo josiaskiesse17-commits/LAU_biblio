@@ -36,14 +36,20 @@ Verified: `npm run setup` installs both sides; `npm run dev:server` (API on :300
 ## 5. Prepare the demo and Flutter handoff (in progress)
 - [x] Fix first-run setup flow: /setup renders when no staff exists; redirects to /sign-in with clear message when setup already done; loading indicator instead of blank page during auth check; visible errors instead of blank screen.
 - [x] Public /api/setup/status endpoint separates setup status from authentication.
-- [x] Safe admin password reset: POST /api/setup/reset-password works only when no session is active, resets any staff password with salted crypto.scrypt hash, validates min 8 chars, never reveals hashes, does not delete library data. Reset form added to sign-in page.
+- [x] Removed public POST /api/setup/reset-password route (was unsafe — unauthenticated requesters could reset any password by knowing the username).
+- [x] Added local interactive admin password reset command: `npm run admin:reset-password` (runs `tsx scripts/reset-password.ts`). Prompts for username and password (masked on TTY, plain on piped stdin — never in command history or process args). Requires direct access to the Windows machine and project files. Operator must stop the app server before running so SQLite cannot be overwritten by a concurrent process. Uses salted crypto.scrypt hashing (same as first-run setup), updates only the target staff member's credentials, preserves all library data, records the reset in the audit log. Never reveals stored password hashes.
+- [x] Removed password reset form from sign-in page.
+- [x] UI polish: Fixed Catalogue crash — TitleList accessed `t.copies` on Title objects from `/api/titles` which doesn't include copies data (TypeError: Cannot read properties of undefined). Removed copies column from titles table; copies are managed separately on /copies.
+- [x] UI polish: Fixed TopBar header — Lock and Sign out buttons were cramped together; added margin-left spacing and text button padding so they are visibly separate and readable.
 - [ ] Polish remaining loading, empty, validation, success, and error states.
 - [ ] Confirm fictional seed data and editable demo rules.
 - [ ] Document Windows setup, local run instructions, demo walkthrough, and REST API.
 - [ ] Build and verify the web prototype; note how a later Flutter client can use the API.
 
-Verified: `npm run setup` installs both sides; `npm run dev:server` (API on :3001) and `npm run dev:client` (Vite on :5173) start successfully; all API end-to-end tests pass across health, sign-in/sign-out, dashboard, catalogue, acquisitions, students, circulation, visits, reports, settings, staff, audit, backup, and password reset routes with correct role enforcement (admin/manager/librarian); production builds succeed for both client and server.
+Verified: `npm run setup` installs both sides; `npm run dev:server` (API on :3001) and `npm run dev:client` (Vite on :5173) start successfully; all API end-to-end tests pass across health, sign-in/sign-out, dashboard, catalogue, acquisitions, students, circulation, visits, reports, settings, staff, audit, backup routes with correct role enforcement (admin/manager/librarian); production builds succeed for both client and server.
 
 Setup flow fix: `GET /api/setup/status` (public, no auth) returns `{ setupRequired: boolean }`; App.tsx redirects unauthenticated users to /setup when no staff exists, and to /sign-in?setup=done when setup is already complete; AuthContext calls setup status and authMe separately instead of parsing fragile error messages; SignIn shows "Setup is already complete" banner when redirected from /setup; loading indicator replaces blank page during auth state check.
 
-Password reset: `POST /api/setup/reset-password` (public, no session allowed) resets a staff member's password using salted crypto.scrypt hashing; rejects with 403 if a session is active, 400 for short/missing password, 404 for unknown user; response never contains password hashes or salts; library data untouched. Reset form on sign-in page for locked-out admin recovery.
+Password reset (local command only, no HTTP route): `npm run admin:reset-password` resets a staff member's password using salted crypto.scrypt hashing; validates min 8 chars; response never contains password hashes or salts; library data untouched; reset recorded in audit_events. Verified: reset admin password, sign in with new password, reset back to original, sign in with original password — all successful.
+
+UI polish fixes: Catalogue page no longer crashes (removed `t.copies.length` / `t.copies.map()` access on Title objects that lack copies data); TopBar Lock and Sign out buttons now have proper margin-left spacing and text button padding for clear separation.

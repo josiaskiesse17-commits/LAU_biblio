@@ -82,21 +82,6 @@ export async function authSetup(
   });
 }
 
-export interface ResetPasswordResult {
-  ok: boolean;
-  message: string;
-}
-
-export async function authResetPassword(
-  username: string,
-  password: string,
-): Promise<ResetPasswordResult> {
-  return json('/setup/reset-password', {
-    method: 'POST',
-    body: JSON.stringify({ username, password }),
-  });
-}
-
 export interface Title {
   id: number;
   title: string;

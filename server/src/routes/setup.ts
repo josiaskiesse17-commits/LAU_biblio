@@ -1,6 +1,6 @@
 import express from 'express';
 import { staffRepository } from '../repositories/staffRepository.js';
-import { createSession, validateSession } from '../sessions.js';
+import { createSession } from '../sessions.js';
 
 const router = express.Router();
 
@@ -53,70 +53,3 @@ router.get('/setup/status', async (_req, res) => {
     res.status(500).json({ error: 'Failed to check setup status' });
   }
 });
-
-/** Reset a staff member's password. Only allowed when no session is active,
- *  so a locked-out admin can recover access without deleting library data.
- *  Never reveals stored password hashes. */
-router.post('/setup/reset-password', async (req, res) => {
-  try {
-    // Reject if a session is already active
-    const cookies = parseCookies(req.headers.cookie);
-    const token = cookies.session;
-    if (token) {
-      const staffId = validateSession(token);
-      if (staffId) {
-        res.status(403).json({ error: 'Cannot reset password while signed in' });
-        return;
-      }
-    }
-
-    const { username, password } = req.body as {
-      username?: string;
-      password?: string;
-    };
-
-    if (!username || !password) {
-      res.status(400).json({ error: 'username and password are required' });
-      return;
-    }
-    if (password.length < 8) {
-      res.status(400).json({ error: 'Password must be at least 8 characters' });
-      return;
-    }
-
-    const staff = await staffRepository.findByUsername(username);
-    if (!staff) {
-      res.status(404).json({ error: 'Staff member not found' });
-      return;
-    }
-    if (!staff.is_active) {
-      res.status(403).json({ error: 'Staff account is not active' });
-      return;
-    }
-
-    const ok = await staffRepository.setPassword(staff.id, password);
-    if (!ok) {
-      res.status(404).json({ error: 'Staff member not found' });
-      return;
-    }
-
-    res.json({ ok: true, message: `Password reset for ${staff.username}` });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Password reset failed' });
-  }
-});
-
-function parseCookies(cookieHeader: string | undefined): Record<string, string> {
-  const cookies: Record<string, string> = {};
-  if (!cookieHeader) {
-    return cookies;
-  }
-  for (const part of cookieHeader.split(';')) {
-    const [key, ...valueParts] = part.trim().split('=');
-    if (key) {
-      cookies[key] = valueParts.join('=');
-    }
-  }
-  return cookies;
-}
