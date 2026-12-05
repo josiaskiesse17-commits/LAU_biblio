@@ -1,0 +1,89 @@
+import { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
+
+export default function SignIn() {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const { signIn } = useAuth();
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setSubmitting(true);
+    try {
+      await signIn(username, password);
+      navigate('/');
+    } catch (err: any) {
+      setError(err.message || 'Sign-in failed');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div>
+      <div className="page-header">
+        <h1 className="page-title">Sign in</h1>
+        <p className="page-sub">Enter your staff username and password.</p>
+      </div>
+      {error && (
+        <div
+          className="status"
+          style={{
+            background: '#fbeaea',
+            color: '#b33a3a',
+            borderColor: '#e3a5a5',
+            marginBottom: 16,
+          }}
+        >
+          {error}
+        </div>
+      )}
+      <form
+        onSubmit={handleSubmit}
+        style={{ maxWidth: 360, display: 'flex', flexDirection: 'column', gap: 12 }}
+      >
+        <div>
+          <label
+            htmlFor="username"
+            style={{ display: 'block', marginBottom: 6, fontWeight: 600, fontSize: 13 }}
+          >
+            Username
+          </label>
+          <input
+            id="username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            placeholder="Username"
+            required
+            style={{ width: '100%' }}
+          />
+        </div>
+        <div>
+          <label
+            htmlFor="password"
+            style={{ display: 'block', marginBottom: 6, fontWeight: 600, fontSize: 13 }}
+          >
+            Password
+          </label>
+          <input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Password"
+            required
+            style={{ width: '100%' }}
+          />
+        </div>
+        <button type="submit" className="btn-primary" disabled={submitting}>
+          {submitting ? 'Signing in…' : 'Sign in'}
+        </button>
+      </form>
+    </div>
+  );
+}
