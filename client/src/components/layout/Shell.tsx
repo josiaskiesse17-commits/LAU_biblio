@@ -10,7 +10,9 @@ export default function Shell({ children }: { children?: React.ReactNode }) {
       <Sidebar />
       <div className="app">
         <TopBar currentSection={section} />
-        <main className="page">{children}</main>
+        <main className="page">
+          <div className="page-container">{children}</div>
+        </main>
       </div>
     </div>
   );

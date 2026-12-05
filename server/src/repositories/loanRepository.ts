@@ -264,7 +264,11 @@ export const loanRepository = {
         d.exec('ROLLBACK');
         throw new Error('Loan not found');
       }
-      if (loanRows[0][2] !== 'active' && loanRows[0][2] !== 'overdue' && loanRows[0][2] !== 'renewed') {
+      if (
+        loanRows[0][2] !== 'active' &&
+        loanRows[0][2] !== 'overdue' &&
+        loanRows[0][2] !== 'renewed'
+      ) {
         d.exec('ROLLBACK');
         throw new Error('Only active, overdue, or renewed loans can be returned');
       }

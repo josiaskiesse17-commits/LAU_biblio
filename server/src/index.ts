@@ -14,6 +14,9 @@ import auditRouter from './routes/audit.js';
 import loansRouter from './routes/loans.js';
 import readingSessionsRouter from './routes/readingSessions.js';
 import visitsRouter from './routes/visits.js';
+import dashboardRouter from './routes/dashboard.js';
+import reportsRouter from './routes/reports.js';
+import backupRouter from './routes/backup.js';
 import { loadAuth } from './middleware/auth.js';
 
 const PORT = Number(process.env.PORT ?? 3001);
@@ -43,6 +46,9 @@ async function main(): Promise<void> {
   app.use('/api', loansRouter);
   app.use('/api', readingSessionsRouter);
   app.use('/api', visitsRouter);
+  app.use('/api', dashboardRouter);
+  app.use('/api', reportsRouter);
+  app.use('/api', backupRouter);
 
   app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'Not found' });

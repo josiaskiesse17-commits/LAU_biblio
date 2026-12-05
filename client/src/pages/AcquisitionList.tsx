@@ -90,13 +90,8 @@ export default function AcquisitionList() {
       {adding && (
         <form
           onSubmit={handleAdd}
-          style={{
-            maxWidth: 700,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 10,
-            marginBottom: 24,
-          }}
+          className="form-panel"
+          style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
         >
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <div>

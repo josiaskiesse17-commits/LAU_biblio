@@ -27,6 +27,39 @@ export function saveDb(): void {
   fs.writeFileSync(DB_PATH, Buffer.from(db.export()));
 }
 
+/** Replaces the in-memory database with one from a buffer and saves to file.
+ *  Used for backup restore. Validates that the buffer is a SQLite database. */
+export function replaceDb(buffer: Buffer): void {
+  if (!sql) {
+    throw new Error('Database not initialized');
+  }
+  const { Database } = sql;
+  // Validate SQLite header: "SQLite format 3\000"
+  const header = buffer.subarray(0, 16);
+  const expected = Buffer.from('SQLite format 3\x00');
+  if (!header.equals(expected)) {
+    throw new Error('Invalid SQLite database file');
+  }
+  const newDb = new Database(buffer);
+  newDb.exec('PRAGMA foreign_keys = ON;');
+  // Quick validation: ensure key tables exist
+  const tableStmt = newDb.prepare("SELECT name FROM sqlite_master WHERE type='table'");
+  const tableNames: string[] = [];
+  while (tableStmt.step()) {
+    const row = tableStmt.get() as unknown as unknown[];
+    tableNames.push(String(row[0]));
+  }
+  tableStmt.free();
+  const required = ['staff', 'titles', 'copies', 'loans', 'students', 'visits', 'settings'];
+  const missing = required.filter((t) => !tableNames.includes(t));
+  if (missing.length > 0) {
+    throw new Error(`Backup is missing required tables: ${missing.join(', ')}`);
+  }
+  db?.close();
+  db = newDb;
+  fs.writeFileSync(DB_PATH, Buffer.from(db.export()));
+}
+
 /** Closes the database connection. */
 export function closeDb(): void {
   try {

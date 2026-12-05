@@ -59,6 +59,14 @@ export async function authLock(): Promise<{ ok: boolean }> {
   return json('/auth/lock', { method: 'POST' });
 }
 
+export interface SetupStatus {
+  setupRequired: boolean;
+}
+
+export async function authSetupStatus(): Promise<SetupStatus> {
+  return json('/setup/status');
+}
+
 export interface SetupResult {
   staff: Staff;
 }
@@ -71,6 +79,21 @@ export async function authSetup(
   return json('/setup', {
     method: 'POST',
     body: JSON.stringify({ username, password, fullName }),
+  });
+}
+
+export interface ResetPasswordResult {
+  ok: boolean;
+  message: string;
+}
+
+export async function authResetPassword(
+  username: string,
+  password: string,
+): Promise<ResetPasswordResult> {
+  return json('/setup/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ username, password }),
   });
 }
 
@@ -475,4 +498,138 @@ export async function visitCheckOut(id: number): Promise<{ ok: boolean }> {
   return json(`/visits/${id}/check-out`, {
     method: 'POST',
   });
+}
+
+export interface DashboardCounts {
+  titles: number;
+  availableCopies: number;
+  activeLoans: number;
+  overdueLoans: number;
+  todaysVisits: number;
+}
+
+export interface RecentActivity {
+  id: number;
+  occurred_at: string;
+  action: string;
+  target: string | null;
+  staff_username: string | null;
+  detail: string | null;
+}
+
+export async function dashboardData(): Promise<{
+  counts: DashboardCounts;
+  recent: RecentActivity[];
+}> {
+  return json('/dashboard');
+}
+
+export interface InventoryRow {
+  title: string;
+  authors: string;
+  subject: string | null;
+  total_copies: number;
+  available: number;
+  on_loan: number;
+  in_library_use: number;
+  lost: number;
+  withdrawn: number;
+}
+
+export interface CirculationRow {
+  id: number;
+  accession_number: string;
+  title: string;
+  student_name: string;
+  university_id: string | null;
+  checked_out_at: string;
+  due_date: string;
+  returned_at: string | null;
+  status: string;
+  renewal_count: number;
+}
+
+export interface VisitsRow {
+  id: number;
+  checked_in_at: string;
+  checked_out_at: string | null;
+  purpose: string;
+  student_name: string | null;
+  university_id: string | null;
+  staff_name: string | null;
+}
+
+export interface VisitsByPurpose {
+  purpose: string;
+  count: number;
+}
+
+export async function reportsInventory(
+  start?: string,
+  end?: string,
+): Promise<{ inventory: InventoryRow[] }> {
+  const qs = new URLSearchParams();
+  if (start) qs.set('start', start);
+  if (end) qs.set('end', end);
+  return json(`/reports/inventory${qs.toString() ? '?' + qs.toString() : ''}`);
+}
+
+export async function reportsCirculation(
+  start?: string,
+  end?: string,
+): Promise<{ circulation: CirculationRow[] }> {
+  const qs = new URLSearchParams();
+  if (start) qs.set('start', start);
+  if (end) qs.set('end', end);
+  return json(`/reports/circulation${qs.toString() ? '?' + qs.toString() : ''}`);
+}
+
+export async function reportsOverdue(): Promise<{ overdue: CirculationRow[] }> {
+  return json('/reports/overdue');
+}
+
+export async function reportsVisits(
+  start?: string,
+  end?: string,
+): Promise<{ visits: VisitsRow[] }> {
+  const qs = new URLSearchParams();
+  if (start) qs.set('start', start);
+  if (end) qs.set('end', end);
+  return json(`/reports/visits${qs.toString() ? '?' + qs.toString() : ''}`);
+}
+
+export async function reportsVisitsByPurpose(): Promise<{
+  visitsByPurpose: VisitsByPurpose[];
+}> {
+  return json('/reports/visits-by-purpose');
+}
+
+export async function backupExport(): Promise<void> {
+  const res = await request('/backup/export', { method: 'GET' });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(detail || `Request failed (${res.status})`);
+  }
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'lau_biblio_backup.db';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+export async function backupRestore(file: File): Promise<{ ok: boolean; message: string }> {
+  const res = await request('/backup/restore', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: file as BodyInit,
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    throw new Error(detail || `Request failed (${res.status})`);
+  }
+  return (await res.json()) as { ok: boolean; message: string };
 }

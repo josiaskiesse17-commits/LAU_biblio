@@ -156,7 +156,8 @@ router.post(
       if (message === 'Only active, overdue, or renewed loans can be returned') {
         res.status(409).json({ error: message });
         return;
-      }      res.status(500).json({ error: message });
+      }
+      res.status(500).json({ error: message });
     }
   },
 );

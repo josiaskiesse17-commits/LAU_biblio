@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { settingsList, settingUpdate, Setting } from '../lib/api';
+import { settingsList, settingUpdate, Setting, backupExport, backupRestore } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 
 export default function SettingsPage() {
@@ -8,8 +8,13 @@ export default function SettingsPage() {
   const [error, setError] = useState('');
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [editValues, setEditValues] = useState<Record<string, string>>({});
+  const [backupLoading, setBackupLoading] = useState(false);
+  const [restoreFile, setRestoreFile] = useState<File | null>(null);
+  const [restoreConfirm, setRestoreConfirm] = useState(false);
+  const [restoreLoading, setRestoreLoading] = useState(false);
 
   const canManage = staff?.role === 'admin' || staff?.role === 'manager';
+  const isAdmin = staff?.role === 'admin';
 
   useEffect(() => {
     loadSettings();
@@ -39,6 +44,45 @@ export default function SettingsPage() {
       await loadSettings();
     } catch (err: any) {
       setError(err.message || 'Failed to update setting');
+    }
+  }
+
+  async function handleBackup() {
+    if (!isAdmin) {
+      setError('Only admin can create backups');
+      return;
+    }
+    setError('');
+    setBackupLoading(true);
+    try {
+      await backupExport();
+    } catch (err: any) {
+      setError(err.message || 'Backup failed');
+    } finally {
+      setBackupLoading(false);
+    }
+  }
+
+  async function handleRestore() {
+    if (!isAdmin) {
+      setError('Only admin can restore backups');
+      return;
+    }
+    if (!restoreFile) {
+      setError('Please select a backup file');
+      return;
+    }
+    setRestoreConfirm(false);
+    setError('');
+    setRestoreLoading(true);
+    try {
+      await backupRestore(restoreFile);
+      setRestoreFile(null);
+      await loadSettings();
+    } catch (err: any) {
+      setError(err.message || 'Restore failed');
+    } finally {
+      setRestoreLoading(false);
     }
   }
 
@@ -132,6 +176,62 @@ export default function SettingsPage() {
           ))}
         </tbody>
       </table>
+
+      {isAdmin && (
+        <section style={{ marginTop: 40 }}>
+          <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>
+            Database Backup &amp; Restore
+          </h2>
+          <p className="page-sub" style={{ marginBottom: 16 }}>
+            Admin-only. Restoring replaces all current data with the backup file.
+          </p>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 16 }}>
+            <button className="btn-primary" onClick={handleBackup} disabled={backupLoading}>
+              {backupLoading ? 'Exporting…' : 'Download Backup'}
+            </button>
+            <label
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                fontSize: 13,
+                color: '#5b6470',
+              }}
+            >
+              Restore from file:
+              <input
+                type="file"
+                accept=".db"
+                onChange={(e) => {
+                  const f = e.target.files?.[0] ?? null;
+                  setRestoreFile(f);
+                  setRestoreConfirm(!!f);
+                }}
+                disabled={restoreLoading}
+              />
+            </label>
+            {restoreFile && (
+              <>
+                <span style={{ fontSize: 12, color: '#b33a3a' }}>
+                  ⚠ This will replace all data. Confirm below.
+                </span>
+                <button
+                  className="btn-primary"
+                  onClick={handleRestore}
+                  disabled={restoreLoading || !restoreConfirm}
+                  style={{
+                    background: '#b33a3a',
+                    color: '#fff',
+                    marginLeft: 12,
+                  }}
+                >
+                  {restoreLoading ? 'Restoring…' : 'Confirm Restore'}
+                </button>
+              </>
+            )}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

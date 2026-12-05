@@ -25,25 +25,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   async function checkAuthState() {
+    // Check whether first-run setup has been completed (public, no auth needed)
+    try {
+      const status = await authApi.authSetupStatus();
+      setSetupRequired(status.setupRequired);
+    } catch {
+      setSetupRequired(null);
+    }
+
+    // Check whether a session is currently authenticated
     try {
       const res = await authApi.authMe();
       setStaff(res.staff);
-      setSetupRequired(false);
-    } catch (err: any) {
-      const msg = err.message || '';
-      if (msg.includes('401')) {
-        setStaff(null);
-        setSetupRequired(null);
-      } else if (msg.includes('409')) {
-        setStaff(null);
-        setSetupRequired(false);
-      } else {
-        setStaff(null);
-        setSetupRequired(null);
-      }
-    } finally {
-      setIsLoading(false);
+      setSetupRequired(false); // If a session exists, setup must be complete
+    } catch {
+      setStaff(null);
     }
+
+    setIsLoading(false);
   }
 
   async function signIn(username: string, password: string) {

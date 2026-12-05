@@ -298,11 +298,11 @@ export default function CirculationPage() {
         <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>Check Out</h2>
         <form
           onSubmit={handleCheckout}
+          className="form-panel"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
             gap: 12,
-            maxWidth: 700,
           }}
         >
           <div>
@@ -395,11 +395,11 @@ export default function CirculationPage() {
 
         <form
           onSubmit={handleReadingStart}
+          className="form-panel"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
             gap: 12,
-            maxWidth: 700,
             marginTop: 16,
           }}
         >

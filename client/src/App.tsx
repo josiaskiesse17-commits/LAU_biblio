@@ -12,11 +12,12 @@ import AcquisitionList from './pages/AcquisitionList';
 import StudentList from './pages/StudentList';
 import CirculationPage from './pages/CirculationPage';
 import VisitsPage from './pages/VisitsPage';
+import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
 import AuditLog from './pages/AuditLog';
 import { useAuth } from './context/AuthContext';
 
-const PUBLIC_SECTIONS = ['catalogue', 'acquisitions', 'students', 'reports', 'settings', 'staff'];
+const PUBLIC_SECTIONS = ['catalogue', 'acquisitions', 'students', 'settings', 'staff'];
 
 function RequireRole({ children, allowed }: { children: JSX.Element; allowed: string[] }) {
   const { staff } = useAuth();
@@ -37,11 +38,29 @@ export default function App() {
   const { isLoading, isAuthenticated, setupRequired } = useAuth();
   const { pathname } = useLocation();
 
+  // Show a loading indicator while auth state is being determined
   if (isLoading) {
-    return null;
+    return (
+      <div className="auth-layout">
+        <div className="auth-card">
+          <div className="page-header">
+            <h1 className="page-title">Loading…</h1>
+            <p className="page-sub">Checking your session and library setup.</p>
+          </div>
+        </div>
+      </div>
+    );
   }
 
-  // Public routes
+  // If no staff account exists yet, only /setup is accessible
+  if (setupRequired === null) {
+    if (pathname === '/setup') {
+      return <Setup />;
+    }
+    return <Navigate to="/setup" replace />;
+  }
+
+  // Public routes (setup already complete)
   if (pathname === '/sign-in') {
     if (isAuthenticated) {
       return <Navigate to="/" replace />;
@@ -49,20 +68,13 @@ export default function App() {
     return <SignIn />;
   }
   if (pathname === '/setup') {
-    if (setupRequired === false || isAuthenticated) {
-      return <Navigate to="/" replace />;
-    }
-    return <Setup />;
+    // Setup already complete — send to sign-in with a clear message
+    return <Navigate to="/sign-in?setup=done" replace />;
   }
 
-  // Require authentication
+  // Require authentication for all other routes
   if (!isAuthenticated) {
     return <Navigate to="/sign-in" replace />;
-  }
-
-  // Require setup completion
-  if (setupRequired === null) {
-    return <Navigate to="/setup" replace />;
   }
 
   return (
@@ -75,6 +87,7 @@ export default function App() {
         <Route path="students" element={<StudentList />} />
         <Route path="circulation" element={<CirculationPage />} />
         <Route path="visits" element={<VisitsPage />} />
+        <Route path="reports" element={<ReportsPage />} />
         <Route
           path="staff"
           element={

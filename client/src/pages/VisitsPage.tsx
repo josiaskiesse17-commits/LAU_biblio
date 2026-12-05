@@ -184,11 +184,11 @@ export default function VisitsPage() {
         <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>Check In</h2>
         <form
           onSubmit={handleCheckIn}
+          className="form-panel"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
             gap: 12,
-            maxWidth: 700,
           }}
         >
           <div>

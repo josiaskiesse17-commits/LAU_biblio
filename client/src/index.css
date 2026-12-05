@@ -112,6 +112,49 @@ textarea:focus {
   overflow: auto;
 }
 
+/* Consistent readable content width for signed-in pages */
+.page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Auth pages: center content vertically and horizontally */
+.auth-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - var(--topbar-height));
+  padding: var(--space);
+}
+
+.auth-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 32px;
+  max-width: 420px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.auth-card .page-header {
+  margin-bottom: 24px;
+}
+
+.auth-card .status {
+  margin-bottom: 16px;
+}
+
+/* Form panel for create/edit forms on signed-in pages */
+.form-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 24px;
+  max-width: 700px;
+}
+
 .nav-brand {
   padding: 18px var(--space) 10px;
   font-weight: 700;
