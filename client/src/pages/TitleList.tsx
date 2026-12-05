@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { titlesList, titleCreate, Title } from '../lib/api';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function TitleList() {
+  const { t } = useTranslation();
   const [titles, setTitles] = useState<Title[]>([]);
   const [error, setError] = useState('');
   const [adding, setAdding] = useState(false);
@@ -25,7 +27,7 @@ export default function TitleList() {
       const res = await titlesList();
       setTitles(res.titles);
     } catch (err: any) {
-      setError(err.message || 'Failed to load titles');
+      setError(err.message || t('errors.serverError'));
     }
   }
 
@@ -60,17 +62,15 @@ export default function TitleList() {
       setAdding(false);
       await loadTitles();
     } catch (err: any) {
-      setError(err.message || 'Failed to create title');
+      setError(err.message || t('errors.serverError'));
     }
   }
 
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Catalogue — Titles</h1>
-        <p className="page-sub">
-          Create and edit bibliographic titles. Copies are managed separately.
-        </p>
+        <h1 className="page-title">{t('titleList.pageTitle')}</h1>
+        <p className="page-sub">{t('titleList.subtitle')}</p>
       </div>
       {error && (
         <div
@@ -91,7 +91,7 @@ export default function TitleList() {
           onClick={() => setAdding(true)}
           style={{ marginBottom: 16 }}
         >
-          + Add title
+          {t('titleList.addTitle')}
         </button>
       )}
       {adding && (
@@ -103,7 +103,7 @@ export default function TitleList() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Title *
+                {t('titleList.title')} *
               </label>
               <input
                 value={form.title}
@@ -114,7 +114,7 @@ export default function TitleList() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Authors *
+                {t('titleList.authors')} *
               </label>
               <input
                 value={form.authors}
@@ -127,7 +127,7 @@ export default function TitleList() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10 }}>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                ISBN
+                {t('titleList.isbn')}
               </label>
               <input
                 value={form.isbn}
@@ -137,7 +137,7 @@ export default function TitleList() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Subject
+                {t('titleList.subject')}
               </label>
               <input
                 value={form.subject}
@@ -147,7 +147,7 @@ export default function TitleList() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Publisher
+                {t('titleList.publisher')}
               </label>
               <input
                 value={form.publisher}
@@ -157,7 +157,7 @@ export default function TitleList() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Year
+                {t('titleList.year')}
               </label>
               <input
                 value={form.publication_year}
@@ -168,7 +168,7 @@ export default function TitleList() {
           </div>
           <div>
             <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-              Language
+              {t('titleList.language')}
             </label>
             <input
               value={form.language}
@@ -178,7 +178,7 @@ export default function TitleList() {
           </div>
           <div>
             <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-              Notes
+              {t('titleList.notes')}
             </label>
             <textarea
               value={form.notes}
@@ -187,7 +187,7 @@ export default function TitleList() {
             />
           </div>
           <button type="submit" className="btn-primary">
-            Create title
+            {t('titleList.createTitle')}
           </button>
           <button
             type="button"
@@ -195,34 +195,34 @@ export default function TitleList() {
             onClick={() => setAdding(false)}
             style={{ background: '#e4e9f0', color: '#1c2430', marginLeft: 8 }}
           >
-            Cancel
+            {t('common.cancel')}
           </button>
         </form>
       )}
       <table className="table">
         <thead>
           <tr>
-            <th>Title</th>
-            <th>Authors</th>
-            <th>ISBN</th>
-            <th>Subject</th>
-            <th>Publisher</th>
-            <th>Year</th>
-            <th>Language</th>
-            <th>Actions</th>
+            <th>{t('titleList.table.title')}</th>
+            <th>{t('titleList.table.authors')}</th>
+            <th>{t('titleList.table.isbn')}</th>
+            <th>{t('titleList.table.subject')}</th>
+            <th>{t('titleList.table.publisher')}</th>
+            <th>{t('titleList.table.year')}</th>
+            <th>{t('titleList.table.language')}</th>
+            <th>{t('titleList.table.actions')}</th>
           </tr>
         </thead>
         <tbody>
-          {titles.map((t) => (
-            <tr key={t.id}>
-              <td>{t.title}</td>
-              <td>{t.authors}</td>
-              <td>{t.isbn ?? '—'}</td>
-              <td>{t.subject ?? '—'}</td>
-              <td>{t.publisher ?? '—'}</td>
-              <td>{t.publication_year ?? '—'}</td>
-              <td>{t.language ?? '—'}</td>
-              <td>—</td>
+          {titles.map((title) => (
+            <tr key={title.id}>
+              <td>{title.title}</td>
+              <td>{title.authors}</td>
+              <td>{title.isbn ?? t('common.na')}</td>
+              <td>{title.subject ?? t('common.na')}</td>
+              <td>{title.publisher ?? t('common.na')}</td>
+              <td>{title.publication_year ?? t('common.na')}</td>
+              <td>{title.language ?? t('common.na')}</td>
+              <td>{t('common.na')}</td>
             </tr>
           ))}
         </tbody>

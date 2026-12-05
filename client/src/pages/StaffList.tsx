@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { staffList, staffCreate, staffUpdate, staffSetPassword, StaffListItem } from '../lib/api';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function StaffList() {
+  const { t } = useTranslation();
   const [staff, setStaff] = useState<StaffListItem[]>([]);
   const [error, setError] = useState('');
   const [adding, setAdding] = useState(false);
@@ -25,7 +27,7 @@ export default function StaffList() {
       const res = await staffList();
       setStaff(res.staff);
     } catch (err: any) {
-      setError(err.message || 'Failed to load staff');
+      setError(err.message || t('errors.serverError'));
     }
   }
 
@@ -45,7 +47,7 @@ export default function StaffList() {
       setAdding(false);
       await loadStaff();
     } catch (err: any) {
-      setError(err.message || 'Failed to create staff');
+      setError(err.message || t('staffList.table.actions'));
     }
   }
 
@@ -57,7 +59,7 @@ export default function StaffList() {
       setEditField({});
       await loadStaff();
     } catch (err: any) {
-      setError(err.message || 'Failed to update staff');
+      setError(err.message || t('errors.serverError'));
     }
   }
 
@@ -66,7 +68,7 @@ export default function StaffList() {
       await staffSetPassword(id, password);
       await loadStaff();
     } catch (err: any) {
-      setError(err.message || 'Failed to set password');
+      setError(err.message || t('errors.serverError'));
     }
   }
 
@@ -75,8 +77,8 @@ export default function StaffList() {
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Staff accounts</h1>
-        <p className="page-sub">Admin can create, edit, and deactivate staff accounts.</p>
+        <h1 className="page-title">{t('staffList.title')}</h1>
+        <p className="page-sub">{t('staffList.subtitle')}</p>
       </div>
       {error && (
         <div
@@ -97,7 +99,7 @@ export default function StaffList() {
           onClick={() => setAdding(true)}
           style={{ marginBottom: 16 }}
         >
-          + Add staff member
+          {t('staffList.addStaff')}
         </button>
       )}
       {adding && (
@@ -109,19 +111,19 @@ export default function StaffList() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Username
+                {t('nav.username')}
               </label>
               <input
                 value={newUsername}
                 onChange={(e) => setNewUsername(e.target.value)}
-                placeholder="Username"
+                placeholder={t('staffList.usernamePlaceholder')}
                 required
                 style={{ width: '100%' }}
               />
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Role
+                {t('nav.role')}
               </label>
               <select
                 value={newRole}
@@ -138,31 +140,31 @@ export default function StaffList() {
           </div>
           <div>
             <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-              Full name
+              {t('staffList.fullName')}
             </label>
             <input
               value={newFullName}
               onChange={(e) => setNewFullName(e.target.value)}
-              placeholder="Full name"
+              placeholder={t('staffList.fullNamePlaceholder')}
               required
               style={{ width: '100%' }}
             />
           </div>
           <div>
             <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-              Password (min 8 chars)
+              {t('staffList.password')}
             </label>
             <input
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Password"
+              placeholder={t('staffList.passwordPlaceholder')}
               required
               style={{ width: '100%' }}
             />
           </div>
           <button type="submit" className="btn-primary">
-            Create account
+            {t('staffList.createAccount')}
           </button>
           <button
             type="button"
@@ -170,18 +172,18 @@ export default function StaffList() {
             onClick={() => setAdding(false)}
             style={{ background: '#e4e9f0', color: '#1c2430', marginLeft: 8 }}
           >
-            Cancel
+            {t('common.cancel')}
           </button>
         </form>
       )}
       <table className="table">
         <thead>
           <tr>
-            <th>Username</th>
-            <th>Full name</th>
-            <th>Role</th>
-            <th>Active</th>
-            <th>Actions</th>
+            <th>{t('staffList.table.username')}</th>
+            <th>{t('staffList.table.fullName')}</th>
+            <th>{t('staffList.table.role')}</th>
+            <th>{t('staffList.table.active')}</th>
+            <th>{t('staffList.table.actions')}</th>
           </tr>
         </thead>
         <tbody>
@@ -190,7 +192,7 @@ export default function StaffList() {
               <td>{s.username}</td>
               <td>{s.full_name}</td>
               <td>{s.role}</td>
-              <td>{s.is_active ? 'Yes' : 'No'}</td>
+              <td>{s.is_active ? t('common.yes') : t('common.no')}</td>
               <td>
                 {editingId === s.id ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -216,14 +218,14 @@ export default function StaffList() {
                         checked={editField.isActive ?? s.is_active}
                         onChange={(e) => setEditField({ ...editField, isActive: e.target.checked })}
                       />
-                      Active
+                      {t('staffList.table.active')}
                     </label>
                     <button
                       className="btn-primary"
                       onClick={() => handleSave(s.id)}
                       style={{ fontSize: 12, padding: '4px 10px' }}
                     >
-                      Save
+                      {t('common.save')}
                     </button>
                     <button
                       className="btn-primary"
@@ -238,7 +240,7 @@ export default function StaffList() {
                         padding: '4px 10px',
                       }}
                     >
-                      Cancel
+                      {t('common.cancel')}
                     </button>
                   </div>
                 ) : (
@@ -251,17 +253,17 @@ export default function StaffList() {
                       }}
                       style={{ fontSize: 12, padding: '4px 10px', marginRight: 6 }}
                     >
-                      Edit
+                      {t('staffList.edit')}
                     </button>
                     <button
                       className="btn-primary"
                       onClick={() => {
-                        const p = window.prompt('New password (min 8 chars):');
+                        const p = window.prompt(t('staffList.passwordPrompt'));
                         if (p) handleSetPassword(s.id, p);
                       }}
                       style={{ fontSize: 12, padding: '4px 10px' }}
                     >
-                      Set password
+                      {t('staffList.setPassword')}
                     </button>
                   </>
                 )}

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function Setup() {
+  const { t } = useTranslation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -19,7 +21,7 @@ export default function Setup() {
       await setup(username, password, fullName);
       navigate('/');
     } catch (err: any) {
-      setError(err.message || 'Setup failed');
+      setError(err.message || t('setup.setupFailed'));
     } finally {
       setSubmitting(false);
     }
@@ -29,11 +31,8 @@ export default function Setup() {
     <div className="auth-layout">
       <div className="auth-card">
         <div className="page-header">
-          <h1 className="page-title">First-run admin setup</h1>
-          <p className="page-sub">
-            Create the initial administrator account. This can only be done once, before any staff
-            accounts exist.
-          </p>
+          <h1 className="page-title">{t('setup.title')}</h1>
+          <p className="page-sub">{t('setup.subtitle')}</p>
         </div>
         {error && (
           <div
@@ -54,13 +53,13 @@ export default function Setup() {
               htmlFor="username"
               style={{ display: 'block', marginBottom: 6, fontWeight: 600, fontSize: 13 }}
             >
-              Username
+              {t('setup.username')}
             </label>
             <input
               id="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="e.g. admin"
+              placeholder={t('setup.usernamePlaceholder')}
               required
               style={{ width: '100%' }}
             />
@@ -70,13 +69,13 @@ export default function Setup() {
               htmlFor="fullName"
               style={{ display: 'block', marginBottom: 6, fontWeight: 600, fontSize: 13 }}
             >
-              Full name
+              {t('setup.fullName')}
             </label>
             <input
               id="fullName"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              placeholder="Library Administrator"
+              placeholder={t('setup.fullNamePlaceholder')}
               required
               style={{ width: '100%' }}
             />
@@ -86,23 +85,23 @@ export default function Setup() {
               htmlFor="password"
               style={{ display: 'block', marginBottom: 6, fontWeight: 600, fontSize: 13 }}
             >
-              Password
+              {t('setup.password')}
             </label>
             <input
               id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="At least 8 characters"
+              placeholder={t('setup.passwordPlaceholder')}
               required
               style={{ width: '100%' }}
             />
-            <p style={{ margin: 0, fontSize: 12, color: '#5b6470' }}>
-              Password is stored as a salted hash. No default password is shipped.
+            <p style={{ margin: 0, fontSize: 12, color: 'var(--color-text-muted)' }}>
+              {t('setup.passwordNote')}
             </p>
           </div>
           <button type="submit" className="btn-primary" disabled={submitting}>
-            {submitting ? 'Creating account…' : 'Create admin account'}
+            {submitting ? t('setup.creatingAccount') : t('setup.createAdminAccount')}
           </button>
         </form>
       </div>

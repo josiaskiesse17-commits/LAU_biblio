@@ -17,6 +17,20 @@
   --font-stack: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
 }
 
+[data-theme='dark'] {
+  --color-bg: #1a1e24;
+  --color-surface: #252a32;
+  --color-nav: #0f141a;
+  --color-nav-hover: rgba(255, 255, 255, 0.06);
+  --color-accent: #3ea3b3;
+  --color-accent-hover: #2e7f8d;
+  --color-text: #e2e6ea;
+  --color-text-muted: #9aa3ad;
+  --color-border: #3d4450;
+  --color-error: #d96c6c;
+  --color-success: #5aa978;
+}
+
 *,
 *::before,
 *::after {
@@ -174,7 +188,7 @@ textarea:focus {
 
 .nav-item {
   padding: 10px var(--space);
-  color: #b9c6d4;
+  color: var(--color-text-muted);
   font-size: 14px;
   border-left: 3px solid transparent;
   cursor: pointer;
@@ -185,12 +199,12 @@ textarea:focus {
 
 .nav-item:hover {
   background: var(--color-nav-hover);
-  color: #ffffff;
+  color: var(--color-text);
 }
 
 .nav-item.active {
-  background: rgba(42, 111, 127, 0.18);
-  color: #ffffff;
+  background: var(--color-accent-hover);
+  color: var(--color-text);
   border-left-color: var(--color-accent);
   font-weight: 600;
 }
@@ -199,7 +213,7 @@ textarea:focus {
   margin-top: auto;
   padding: var(--space);
   font-size: 12px;
-  color: #7d8c9a;
+  color: var(--color-text-muted);
 }
 
 .topbar-left {
@@ -231,6 +245,12 @@ textarea:focus {
   align-items: center;
   gap: 14px;
   white-space: nowrap;
+}
+
+.theme-lang-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .staff-note {
@@ -297,7 +317,7 @@ textarea:focus {
 
 .table td {
   padding: 10px;
-  border-bottom: 1px solid #e4e9f0;
+  border-bottom: 1px solid var(--color-border);
   vertical-align: top;
 }
 

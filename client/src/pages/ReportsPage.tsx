@@ -11,24 +11,26 @@ import {
   VisitsRow,
   VisitsByPurpose,
 } from '../lib/api';
+import { useTranslation } from '../context/LanguageContext';
 
 type ReportTab = 'inventory' | 'circulation' | 'overdue' | 'visits';
 
-function formatDate(date: string | null): string {
+function formatDate(date: string | null, t: (key: string) => string): string {
   if (!date) {
-    return '—';
+    return t('common.na');
   }
   return new Date(date).toLocaleString();
 }
 
-function formatDateOnly(date: string | null): string {
+function formatDateOnly(date: string | null, t: (key: string) => string): string {
   if (!date) {
-    return '—';
+    return t('common.na');
   }
   return new Date(date).toLocaleDateString();
 }
 
 export default function ReportsPage() {
+  const { t } = useTranslation();
   const [tab, setTab] = useState<ReportTab>('inventory');
   const [inventory, setInventory] = useState<InventoryRow[]>([]);
   const [circulation, setCirculation] = useState<CirculationRow[]>([]);
@@ -41,11 +43,11 @@ export default function ReportsPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const TABS: { key: ReportTab; label: string }[] = [
-    { key: 'inventory', label: 'Inventory by Title' },
-    { key: 'circulation', label: 'Circulation' },
-    { key: 'overdue', label: 'Overdue Loans' },
-    { key: 'visits', label: 'Visits' },
+  const TABS: { key: ReportTab; labelKey: string }[] = [
+    { key: 'inventory', labelKey: 'reports.tabs.inventory' },
+    { key: 'circulation', labelKey: 'reports.tabs.circulation' },
+    { key: 'overdue', labelKey: 'reports.tabs.overdue' },
+    { key: 'visits', labelKey: 'reports.tabs.visits' },
   ];
 
   useEffect(() => {
@@ -74,7 +76,7 @@ export default function ReportsPage() {
         setVisitsByPurpose(purposeRes.visitsByPurpose);
       }
     } catch (err: any) {
-      setError(err.message || 'Failed to load report');
+      setError(err.message || t('reports.errorLoad'));
     } finally {
       setLoading(false);
     }
@@ -86,13 +88,13 @@ export default function ReportsPage() {
     try {
       let url: string;
       if (tab === 'inventory') {
-        url = `/api/reports/inventory/export`;
+        url = '/api/reports/inventory/export';
       } else if (tab === 'circulation') {
-        url = `/api/reports/circulation/export`;
+        url = '/api/reports/circulation/export';
       } else if (tab === 'overdue') {
-        url = `/api/reports/overdue/export`;
+        url = '/api/reports/overdue/export';
       } else {
-        url = `/api/reports/visits/export`;
+        url = '/api/reports/visits/export';
       }
       const qs = new URLSearchParams();
       if (startDate) qs.set('start', startDate);
@@ -114,9 +116,9 @@ export default function ReportsPage() {
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(downloadUrl);
-      setSuccess('Export downloaded');
+      setSuccess(t('reports.successExport'));
     } catch (err: any) {
-      setError(err.message || 'Export failed');
+      setError(err.message || t('reports.errorExport'));
     }
   }
 
@@ -125,17 +127,17 @@ export default function ReportsPage() {
     setSuccess('');
     try {
       await backupExport();
-      setSuccess('Backup downloaded');
+      setSuccess(t('reports.successBackup'));
     } catch (err: any) {
-      setError(err.message || 'Backup failed');
+      setError(err.message || t('reports.errorExport'));
     }
   }
 
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Reports</h1>
-        <p className="page-sub">Filter by date and export any report as CSV.</p>
+        <h1 className="page-title">{t('reports.title')}</h1>
+        <p className="page-sub">{t('reports.subtitle')}</p>
       </div>
 
       {error && (
@@ -166,18 +168,18 @@ export default function ReportsPage() {
       )}
 
       <div style={{ display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap' }}>
-        {TABS.map((t) => (
+        {TABS.map((tabItem) => (
           <button
-            key={t.key}
-            className={`btn-primary ${tab === t.key ? '' : ''}`}
-            onClick={() => setTab(t.key)}
+            key={tabItem.key}
+            className={`btn-primary ${tab === tabItem.key ? '' : ''}`}
+            onClick={() => setTab(tabItem.key)}
             style={{
-              background: tab === t.key ? 'var(--color-accent)' : '#fff',
-              color: tab === t.key ? '#fff' : 'var(--color-text)',
-              border: tab === t.key ? 'none' : '1px solid var(--color-border)',
+              background: tab === tabItem.key ? 'var(--color-accent)' : '#fff',
+              color: tab === tabItem.key ? '#fff' : 'var(--color-text)',
+              border: tab === tabItem.key ? 'none' : '1px solid var(--color-border)',
             }}
           >
-            {t.label}
+            {t(tabItem.labelKey)}
           </button>
         ))}
         <button
@@ -186,7 +188,7 @@ export default function ReportsPage() {
           disabled={loading}
           style={{ marginLeft: 'auto' }}
         >
-          {loading ? 'Exporting…' : 'Export CSV'}
+          {loading ? t('reports.exporting') : t('reports.exportCsv')}
         </button>
         <button
           className="btn-primary"
@@ -194,7 +196,7 @@ export default function ReportsPage() {
           disabled={loading}
           style={{ marginLeft: 8 }}
         >
-          {loading ? 'Backing up…' : 'Download Backup'}
+          {loading ? t('reports.backingUp') : t('reports.downloadBackup')}
         </button>
       </div>
 
@@ -211,7 +213,7 @@ export default function ReportsPage() {
             <div
               style={{
                 padding: 12,
-                background: '#fff',
+                background: 'var(--color-surface)',
                 border: '1px solid var(--color-border)',
                 borderRadius: 'var(--radius)',
               }}
@@ -219,19 +221,19 @@ export default function ReportsPage() {
               <div
                 style={{
                   fontSize: 12,
-                  color: '#5b6470',
+                  color: 'var(--color-text-muted)',
                   textTransform: 'uppercase',
                   fontWeight: 700,
                 }}
               >
-                Total Titles
+                {t('reports.stats.totalTitles')}
               </div>
               <div style={{ fontSize: 20, fontWeight: 700 }}>{inventory.length}</div>
             </div>
             <div
               style={{
                 padding: 12,
-                background: '#fff',
+                background: 'var(--color-surface)',
                 border: '1px solid var(--color-border)',
                 borderRadius: 'var(--radius)',
               }}
@@ -239,12 +241,12 @@ export default function ReportsPage() {
               <div
                 style={{
                   fontSize: 12,
-                  color: '#5b6470',
+                  color: 'var(--color-text-muted)',
                   textTransform: 'uppercase',
                   fontWeight: 700,
                 }}
               >
-                Total Copies
+                {t('reports.stats.totalCopies')}
               </div>
               <div style={{ fontSize: 20, fontWeight: 700 }}>
                 {inventory.reduce((sum, r) => sum + r.total_copies, 0)}
@@ -253,7 +255,7 @@ export default function ReportsPage() {
             <div
               style={{
                 padding: 12,
-                background: '#fff',
+                background: 'var(--color-surface)',
                 border: '1px solid var(--color-border)',
                 borderRadius: 'var(--radius)',
               }}
@@ -261,12 +263,12 @@ export default function ReportsPage() {
               <div
                 style={{
                   fontSize: 12,
-                  color: '#5b6470',
+                  color: 'var(--color-text-muted)',
                   textTransform: 'uppercase',
                   fontWeight: 700,
                 }}
               >
-                Available
+                {t('reports.stats.available')}
               </div>
               <div style={{ fontSize: 20, fontWeight: 700 }}>
                 {inventory.reduce((sum, r) => sum + r.available, 0)}
@@ -275,7 +277,7 @@ export default function ReportsPage() {
             <div
               style={{
                 padding: 12,
-                background: '#fff',
+                background: 'var(--color-surface)',
                 border: '1px solid var(--color-border)',
                 borderRadius: 'var(--radius)',
               }}
@@ -283,12 +285,12 @@ export default function ReportsPage() {
               <div
                 style={{
                   fontSize: 12,
-                  color: '#5b6470',
+                  color: 'var(--color-text-muted)',
                   textTransform: 'uppercase',
                   fontWeight: 700,
                 }}
               >
-                On Loan
+                {t('reports.stats.onLoan')}
               </div>
               <div style={{ fontSize: 20, fontWeight: 700 }}>
                 {inventory.reduce((sum, r) => sum + r.on_loan, 0)}
@@ -298,22 +300,22 @@ export default function ReportsPage() {
           <table className="table">
             <thead>
               <tr>
-                <th>Title</th>
-                <th>Authors</th>
-                <th>Subject</th>
-                <th>Total</th>
-                <th>Available</th>
-                <th>On Loan</th>
-                <th>In Use</th>
-                <th>Lost</th>
-                <th>Withdrawn</th>
+                <th>{t('reports.table.inventory.title')}</th>
+                <th>{t('reports.table.inventory.authors')}</th>
+                <th>{t('reports.table.inventory.subject')}</th>
+                <th>{t('reports.table.inventory.total')}</th>
+                <th>{t('reports.table.inventory.available')}</th>
+                <th>{t('reports.table.inventory.onLoan')}</th>
+                <th>{t('reports.table.inventory.inUse')}</th>
+                <th>{t('reports.table.inventory.lost')}</th>
+                <th>{t('reports.table.inventory.withdrawn')}</th>
               </tr>
             </thead>
             <tbody>
               {inventory.length === 0 ? (
                 <tr>
-                  <td colSpan={9} style={{ textAlign: 'center', color: '#5b6470' }}>
-                    No inventory records.
+                  <td colSpan={9} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
+                    {t('reports.noInventoryRecords')}
                   </td>
                 </tr>
               ) : (
@@ -321,7 +323,7 @@ export default function ReportsPage() {
                   <tr key={r.title}>
                     <td>{r.title}</td>
                     <td>{r.authors}</td>
-                    <td>{r.subject ?? '—'}</td>
+                    <td>{r.subject ?? t('common.na')}</td>
                     <td>{r.total_copies}</td>
                     <td>{r.available}</td>
                     <td>{r.on_loan}</td>
@@ -341,22 +343,22 @@ export default function ReportsPage() {
           <table className="table">
             <thead>
               <tr>
-                <th>Loan ID</th>
-                <th>Accession</th>
-                <th>Title</th>
-                <th>Student</th>
-                <th>Checked Out</th>
-                <th>Due Date</th>
-                <th>Returned</th>
-                <th>Status</th>
-                <th>Renewals</th>
+                <th>{t('reports.table.circulation.loanId')}</th>
+                <th>{t('reports.table.circulation.accession')}</th>
+                <th>{t('reports.table.circulation.title')}</th>
+                <th>{t('reports.table.circulation.student')}</th>
+                <th>{t('reports.table.circulation.checkedOut')}</th>
+                <th>{t('reports.table.circulation.dueDate')}</th>
+                <th>{t('reports.table.circulation.returned')}</th>
+                <th>{t('reports.table.circulation.status')}</th>
+                <th>{t('reports.table.circulation.renewals')}</th>
               </tr>
             </thead>
             <tbody>
               {circulation.length === 0 ? (
                 <tr>
-                  <td colSpan={9} style={{ textAlign: 'center', color: '#5b6470' }}>
-                    No circulation records.
+                  <td colSpan={9} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
+                    {t('reports.noCirculationRecords')}
                   </td>
                 </tr>
               ) : (
@@ -366,9 +368,9 @@ export default function ReportsPage() {
                     <td>{r.accession_number}</td>
                     <td>{r.title}</td>
                     <td>{r.student_name}</td>
-                    <td>{formatDateOnly(r.checked_out_at)}</td>
-                    <td>{formatDateOnly(r.due_date)}</td>
-                    <td>{formatDateOnly(r.returned_at)}</td>
+                    <td>{formatDateOnly(r.checked_out_at, t)}</td>
+                    <td>{formatDateOnly(r.due_date, t)}</td>
+                    <td>{formatDateOnly(r.returned_at, t)}</td>
                     <td>{r.status.replace(/_/g, ' ')}</td>
                     <td>{r.renewal_count}</td>
                   </tr>
@@ -384,20 +386,20 @@ export default function ReportsPage() {
           <table className="table">
             <thead>
               <tr>
-                <th>Loan ID</th>
-                <th>Accession</th>
-                <th>Title</th>
-                <th>Student</th>
-                <th>Checked Out</th>
-                <th>Due Date</th>
-                <th>Renewals</th>
+                <th>{t('reports.table.overdue.loanId')}</th>
+                <th>{t('reports.table.overdue.accession')}</th>
+                <th>{t('reports.table.overdue.title')}</th>
+                <th>{t('reports.table.overdue.student')}</th>
+                <th>{t('reports.table.overdue.checkedOut')}</th>
+                <th>{t('reports.table.overdue.dueDate')}</th>
+                <th>{t('reports.table.overdue.renewals')}</th>
               </tr>
             </thead>
             <tbody>
               {overdue.length === 0 ? (
                 <tr>
-                  <td colSpan={7} style={{ textAlign: 'center', color: '#5b6470' }}>
-                    No overdue loans.
+                  <td colSpan={7} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
+                    {t('reports.noOverdueLoans')}
                   </td>
                 </tr>
               ) : (
@@ -407,8 +409,8 @@ export default function ReportsPage() {
                     <td>{r.accession_number}</td>
                     <td>{r.title}</td>
                     <td>{r.student_name}</td>
-                    <td>{formatDateOnly(r.checked_out_at)}</td>
-                    <td>{formatDateOnly(r.due_date)}</td>
+                    <td>{formatDateOnly(r.checked_out_at, t)}</td>
+                    <td>{formatDateOnly(r.due_date, t)}</td>
                     <td>{r.renewal_count}</td>
                   </tr>
                 ))
@@ -421,19 +423,24 @@ export default function ReportsPage() {
       {tab === 'visits' && (
         <>
           <section style={{ marginBottom: 24 }}>
-            <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 8 }}>Visits by Purpose</h2>
+            <h2 style={{ fontSize: 16, fontWeight: 700, marginBottom: 8 }}>
+              {t('reports.visitsByPurpose')}
+            </h2>
             <table className="table">
               <thead>
                 <tr>
-                  <th>Purpose</th>
-                  <th>Count</th>
+                  <th>{t('reports.table.visitsByPurpose.purpose')}</th>
+                  <th>{t('reports.table.visitsByPurpose.count')}</th>
                 </tr>
               </thead>
               <tbody>
                 {visitsByPurpose.length === 0 ? (
                   <tr>
-                    <td colSpan={2} style={{ textAlign: 'center', color: '#5b6470' }}>
-                      No visit records.
+                    <td
+                      colSpan={2}
+                      style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}
+                    >
+                      {t('reports.noVisitRecords')}
                     </td>
                   </tr>
                 ) : (
@@ -452,30 +459,33 @@ export default function ReportsPage() {
             <table className="table">
               <thead>
                 <tr>
-                  <th>Visit ID</th>
-                  <th>Checked In</th>
-                  <th>Checked Out</th>
-                  <th>Purpose</th>
-                  <th>Student</th>
-                  <th>Staff</th>
+                  <th>{t('reports.table.visits.visitId')}</th>
+                  <th>{t('reports.table.visits.checkedIn')}</th>
+                  <th>{t('reports.table.visits.checkedOut')}</th>
+                  <th>{t('reports.table.visits.purpose')}</th>
+                  <th>{t('reports.table.visits.student')}</th>
+                  <th>{t('reports.table.visits.staff')}</th>
                 </tr>
               </thead>
               <tbody>
                 {visits.length === 0 ? (
                   <tr>
-                    <td colSpan={6} style={{ textAlign: 'center', color: '#5b6470' }}>
-                      No visit records.
+                    <td
+                      colSpan={6}
+                      style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}
+                    >
+                      {t('reports.noVisitRecords')}
                     </td>
                   </tr>
                 ) : (
                   visits.map((v) => (
                     <tr key={v.id}>
                       <td>{v.id}</td>
-                      <td>{formatDate(v.checked_in_at)}</td>
-                      <td>{formatDate(v.checked_out_at)}</td>
+                      <td>{formatDate(v.checked_in_at, t)}</td>
+                      <td>{formatDate(v.checked_out_at, t)}</td>
                       <td>{v.purpose.replace(/_/g, ' ')}</td>
-                      <td>{v.student_name ?? '—'}</td>
-                      <td>{v.staff_name ?? '—'}</td>
+                      <td>{v.student_name ?? t('common.na')}</td>
+                      <td>{v.staff_name ?? t('common.na')}</td>
                     </tr>
                   ))
                 )}
@@ -486,15 +496,24 @@ export default function ReportsPage() {
       )}
 
       <div style={{ marginTop: 24, display: 'flex', gap: 12 }}>
-        <label style={{ fontSize: 13, fontWeight: 600, color: '#5b6470' }}>From:</label>
+        <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-text-muted)' }}>
+          {t('reports.from')}
+        </label>
         <input
           type="date"
           value={startDate}
           onChange={(e) => setStartDate(e.target.value)}
           style={{ fontSize: 13, padding: '6px 10px' }}
         />
-        <label style={{ fontSize: 13, fontWeight: 600, color: '#5b6470', marginLeft: 16 }}>
-          To:
+        <label
+          style={{
+            fontSize: 13,
+            fontWeight: 600,
+            color: 'var(--color-text-muted)',
+            marginLeft: 16,
+          }}
+        >
+          {t('reports.to')}
         </label>
         <input
           type="date"

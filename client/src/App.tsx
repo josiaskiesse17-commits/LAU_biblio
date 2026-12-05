@@ -16,6 +16,7 @@ import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
 import AuditLog from './pages/AuditLog';
 import { useAuth } from './context/AuthContext';
+import { useTranslation } from './context/LanguageContext';
 
 const PUBLIC_SECTIONS = ['catalogue', 'acquisitions', 'students', 'settings', 'staff'];
 
@@ -35,6 +36,7 @@ function RequireRole({ children, allowed }: { children: JSX.Element; allowed: st
 }
 
 export default function App() {
+  const { t } = useTranslation();
   const { isLoading, isAuthenticated, setupRequired } = useAuth();
   const { pathname } = useLocation();
 
@@ -44,8 +46,8 @@ export default function App() {
       <div className="auth-layout">
         <div className="auth-card">
           <div className="page-header">
-            <h1 className="page-title">Loading…</h1>
-            <p className="page-sub">Checking your session and library setup.</p>
+            <h1 className="page-title">{t('app.loading')}</h1>
+            <p className="page-sub">{t('app.checkingSession')}</p>
           </div>
         </div>
       </div>

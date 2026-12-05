@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { settingsList, settingUpdate, Setting, backupExport, backupRestore } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function SettingsPage() {
+  const { t } = useTranslation();
   const { staff } = useAuth();
   const [settings, setSettings] = useState<Setting[]>([]);
   const [error, setError] = useState('');
@@ -25,13 +27,13 @@ export default function SettingsPage() {
       const res = await settingsList();
       setSettings(res.settings);
     } catch (err: any) {
-      setError(err.message || 'Failed to load settings');
+      setError(err.message || t('settings.failedLoadSettings'));
     }
   }
 
   async function handleUpdate(key: string) {
     if (!canManage) {
-      setError('Only admin or manager can change settings');
+      setError(t('settings.onlyAdminChangeSettings'));
       return;
     }
     const value = editValues[key];
@@ -43,13 +45,13 @@ export default function SettingsPage() {
       setEditingKey(null);
       await loadSettings();
     } catch (err: any) {
-      setError(err.message || 'Failed to update setting');
+      setError(err.message || t('settings.failedUpdateSetting'));
     }
   }
 
   async function handleBackup() {
     if (!isAdmin) {
-      setError('Only admin can create backups');
+      setError(t('settings.onlyAdminBackup'));
       return;
     }
     setError('');
@@ -57,7 +59,7 @@ export default function SettingsPage() {
     try {
       await backupExport();
     } catch (err: any) {
-      setError(err.message || 'Backup failed');
+      setError(err.message || t('settings.backupFailed'));
     } finally {
       setBackupLoading(false);
     }
@@ -65,11 +67,11 @@ export default function SettingsPage() {
 
   async function handleRestore() {
     if (!isAdmin) {
-      setError('Only admin can restore backups');
+      setError(t('settings.onlyAdminRestore'));
       return;
     }
     if (!restoreFile) {
-      setError('Please select a backup file');
+      setError(t('settings.selectFile'));
       return;
     }
     setRestoreConfirm(false);
@@ -80,7 +82,7 @@ export default function SettingsPage() {
       setRestoreFile(null);
       await loadSettings();
     } catch (err: any) {
-      setError(err.message || 'Restore failed');
+      setError(err.message || t('settings.restoreFailed'));
     } finally {
       setRestoreLoading(false);
     }
@@ -89,11 +91,8 @@ export default function SettingsPage() {
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Settings</h1>
-        <p className="page-sub">
-          Configurable library rules. Values are demo defaults and are illustrative until staff
-          confirm real policies.
-        </p>
+        <h1 className="page-title">{t('settings.title')}</h1>
+        <p className="page-sub">{t('settings.subtitle')}</p>
       </div>
       {!canManage && (
         <div
@@ -105,7 +104,7 @@ export default function SettingsPage() {
             marginBottom: 16,
           }}
         >
-          You do not have permission to change settings (admin or manager required).
+          {t('settings.noPermission')}
         </div>
       )}
       {error && (
@@ -124,10 +123,10 @@ export default function SettingsPage() {
       <table className="table">
         <thead>
           <tr>
-            <th>Key</th>
-            <th>Value</th>
-            <th>Note</th>
-            <th>Actions</th>
+            <th>{t('settings.table.key')}</th>
+            <th>{t('settings.table.value')}</th>
+            <th>{t('settings.table.note')}</th>
+            <th>{t('settings.table.actions')}</th>
           </tr>
         </thead>
         <tbody>
@@ -145,7 +144,7 @@ export default function SettingsPage() {
                   s.value
                 )}
               </td>
-              <td>{s.note ?? '—'}</td>
+              <td>{s.note ?? t('common.na')}</td>
               <td>
                 {canManage ? (
                   editingKey === s.key ? (
@@ -154,7 +153,7 @@ export default function SettingsPage() {
                       onClick={() => handleUpdate(s.key)}
                       style={{ fontSize: 11, padding: '3px 8px' }}
                     >
-                      Save
+                      {t('settings.save')}
                     </button>
                   ) : (
                     <button
@@ -165,11 +164,13 @@ export default function SettingsPage() {
                       }}
                       style={{ fontSize: 11, padding: '3px 8px' }}
                     >
-                      Edit
+                      {t('settings.edit')}
                     </button>
                   )
                 ) : (
-                  <span style={{ fontSize: 11, color: '#5b6470' }}>—</span>
+                  <span style={{ fontSize: 11, color: 'var(--color-text-muted)' }}>
+                    {t('common.na')}
+                  </span>
                 )}
               </td>
             </tr>
@@ -180,14 +181,14 @@ export default function SettingsPage() {
       {isAdmin && (
         <section style={{ marginTop: 40 }}>
           <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>
-            Database Backup &amp; Restore
+            {t('settings.backupRestore')}
           </h2>
           <p className="page-sub" style={{ marginBottom: 16 }}>
-            Admin-only. Restoring replaces all current data with the backup file.
+            {t('settings.backupRestoreDesc')}
           </p>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', marginBottom: 16 }}>
             <button className="btn-primary" onClick={handleBackup} disabled={backupLoading}>
-              {backupLoading ? 'Exporting…' : 'Download Backup'}
+              {backupLoading ? t('reports.exporting') : t('settings.downloadBackup')}
             </button>
             <label
               style={{
@@ -195,10 +196,10 @@ export default function SettingsPage() {
                 alignItems: 'center',
                 gap: 8,
                 fontSize: 13,
-                color: '#5b6470',
+                color: 'var(--color-text-muted)',
               }}
             >
-              Restore from file:
+              {t('settings.restoreFromFile')}
               <input
                 type="file"
                 accept=".db"
@@ -213,7 +214,7 @@ export default function SettingsPage() {
             {restoreFile && (
               <>
                 <span style={{ fontSize: 12, color: '#b33a3a' }}>
-                  ⚠ This will replace all data. Confirm below.
+                  {t('settings.restoreWarning')}
                 </span>
                 <button
                   className="btn-primary"
@@ -225,7 +226,7 @@ export default function SettingsPage() {
                     marginLeft: 12,
                   }}
                 >
-                  {restoreLoading ? 'Restoring…' : 'Confirm Restore'}
+                  {restoreLoading ? t('settings.restoring') : t('settings.confirmRestore')}
                 </button>
               </>
             )}

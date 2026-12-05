@@ -16,6 +16,8 @@ This first version is a demonstration prototype for feedback from the library. U
 - Do not require cloud services or online authentication for the MVP.
 - Include local database backup/export and restore before using real library records.
 - Phone support is a later phase; make the web interface usable at different window sizes, but prioritize desktop.
+- Interface languages: English (default) and French, with a language switcher and saved preference.
+- Themes: light and dark, with a theme switcher and saved preference.
 
 ## Roles and access
 
@@ -93,6 +95,10 @@ Enforce permissions in the backend API, not only by hiding web controls. First-r
 ## Screens and visual direction
 
 Use a calm, practical service-desk design: light neutral background, deep navy or forest-green navigation, restrained accent color, high-contrast text, and clear status labels. Never communicate status with color alone. Favor readable typography, generous spacing, simple tables, and obvious primary actions. Avoid dense controls and decorative dashboards.
+
+A light theme and a dark theme are both supported, with a theme switcher and saved preference. Text and controls must remain readable in both themes.
+
+Interface languages: English (default) and French, with a language switcher and saved preference. All app interface text (forms, buttons, navigation, validation and error messages, status labels, reports, sign-in, setup) is translated. User-entered book and student data is not translated.
 
 Main navigation:
 - Dashboard

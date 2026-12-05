@@ -13,8 +13,10 @@ import {
   readingSessionReturn,
   ReadingSession,
 } from '../lib/api';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function CirculationPage() {
+  const { t } = useTranslation();
   const [activeLoans, setActiveLoans] = useState<Loan[]>([]);
   const [overdueLoans, setOverdueLoans] = useState<Loan[]>([]);
   const [readingSessions, setReadingSessions] = useState<ReadingSession[]>([]);
@@ -54,7 +56,7 @@ export default function CirculationPage() {
       setCopies(copyRes);
       setStudents(studentRes);
     } catch (err: any) {
-      setError(err.message || 'Failed to load circulation data');
+      setError(err.message || t('circulation.errorLoad'));
     } finally {
       setLoading(false);
     }
@@ -70,7 +72,7 @@ export default function CirculationPage() {
     setError('');
     setSuccess('');
     if (!checkoutCopyId || !checkoutStudentId) {
-      setError('Please select a copy and a student');
+      setError(t('circulation.errorSelectCopyStudent'));
       return;
     }
     setCheckoutSubmitting(true);
@@ -78,10 +80,10 @@ export default function CirculationPage() {
       await loanCheckout({ copy_id: checkoutCopyId, student_id: checkoutStudentId });
       setCheckoutCopyId(null);
       setCheckoutStudentId(null);
-      setSuccess('Book checked out successfully');
+      setSuccess(t('circulation.successCheckout'));
       await refresh();
     } catch (err: any) {
-      setError(err.message || 'Failed to check out book');
+      setError(err.message || t('circulation.errorCheckout'));
     } finally {
       setCheckoutSubmitting(false);
     }
@@ -91,10 +93,10 @@ export default function CirculationPage() {
     setError('');
     try {
       await loanRenew(id);
-      setSuccess('Loan renewed');
+      setSuccess(t('circulation.successRenew'));
       await refresh();
     } catch (err: any) {
-      setError(err.message || 'Failed to renew loan');
+      setError(err.message || t('circulation.errorRenew'));
     }
   }
 
@@ -102,10 +104,10 @@ export default function CirculationPage() {
     setError('');
     try {
       await loanReturn(id);
-      setSuccess('Book returned');
+      setSuccess(t('circulation.successReturn'));
       await refresh();
     } catch (err: any) {
-      setError(err.message || 'Failed to return book');
+      setError(err.message || t('circulation.errorReturn'));
     }
   }
 
@@ -114,7 +116,7 @@ export default function CirculationPage() {
     setError('');
     setSuccess('');
     if (!readingCopyId) {
-      setError('Please select a copy');
+      setError(t('circulation.errorSelectCopy'));
       return;
     }
     setReadingSubmitting(true);
@@ -122,10 +124,10 @@ export default function CirculationPage() {
       await readingSessionStart({ copy_id: readingCopyId, student_id: readingStudentId });
       setReadingCopyId(null);
       setReadingStudentId(null);
-      setSuccess('Reading session started');
+      setSuccess(t('circulation.successReadingStart'));
       await refresh();
     } catch (err: any) {
-      setError(err.message || 'Failed to start reading session');
+      setError(err.message || t('circulation.errorReadingStart'));
     } finally {
       setReadingSubmitting(false);
     }
@@ -135,10 +137,10 @@ export default function CirculationPage() {
     setError('');
     try {
       await readingSessionReturn(id);
-      setSuccess('Copy returned to shelf');
+      setSuccess(t('circulation.successReadingReturn'));
       await refresh();
     } catch (err: any) {
-      setError(err.message || 'Failed to return copy to shelf');
+      setError(err.message || t('circulation.errorReadingReturn'));
     }
   }
 
@@ -148,10 +150,8 @@ export default function CirculationPage() {
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Circulation</h1>
-        <p className="page-sub">
-          Check out, renew, return books, and record on-site reading sessions.
-        </p>
+        <h1 className="page-title">{t('circulation.pageTitle')}</h1>
+        <p className="page-sub">{t('circulation.subtitle')}</p>
       </div>
 
       {error && (
@@ -182,26 +182,28 @@ export default function CirculationPage() {
       )}
 
       <section style={{ marginBottom: 32 }}>
-        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>Active Loans</h2>
+        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>
+          {t('circulation.activeLoans')}
+        </h2>
         {loading ? (
-          <p>Loading…</p>
+          <p>{t('common.loading')}</p>
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Copy</th>
-                <th>Title</th>
-                <th>Student</th>
-                <th>Due Date</th>
-                <th>Renewals</th>
-                <th>Actions</th>
+                <th>{t('circulation.copy')}</th>
+                <th>{t('circulation.title')}</th>
+                <th>{t('circulation.student')}</th>
+                <th>{t('circulation.dueDate')}</th>
+                <th>{t('circulation.renewals')}</th>
+                <th>{t('circulation.actions')}</th>
               </tr>
             </thead>
             <tbody>
               {activeLoans.length === 0 ? (
                 <tr>
-                  <td colSpan={6} style={{ textAlign: 'center', color: '#5b6470' }}>
-                    No active loans.
+                  <td colSpan={6} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
+                    {t('circulation.noActiveLoans')}
                   </td>
                 </tr>
               ) : (
@@ -219,7 +221,7 @@ export default function CirculationPage() {
                         disabled={checkoutSubmitting}
                         style={{ fontSize: 12, padding: '4px 10px' }}
                       >
-                        Renew
+                        {t('circulation.renew')}
                       </button>
                       <button
                         className="btn-primary"
@@ -232,7 +234,7 @@ export default function CirculationPage() {
                           marginLeft: 6,
                         }}
                       >
-                        Return
+                        {t('circulation.return')}
                       </button>
                     </td>
                   </tr>
@@ -244,25 +246,27 @@ export default function CirculationPage() {
       </section>
 
       <section style={{ marginBottom: 32 }}>
-        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>Overdue Loans</h2>
+        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>
+          {t('circulation.overdueLoans')}
+        </h2>
         {loading ? (
-          <p>Loading…</p>
+          <p>{t('common.loading')}</p>
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Copy</th>
-                <th>Title</th>
-                <th>Student</th>
-                <th>Due Date</th>
-                <th>Actions</th>
+                <th>{t('circulation.copy')}</th>
+                <th>{t('circulation.title')}</th>
+                <th>{t('circulation.student')}</th>
+                <th>{t('circulation.dueDate')}</th>
+                <th>{t('circulation.actions')}</th>
               </tr>
             </thead>
             <tbody>
               {overdueLoans.length === 0 ? (
                 <tr>
-                  <td colSpan={5} style={{ textAlign: 'center', color: '#5b6470' }}>
-                    No overdue loans.
+                  <td colSpan={5} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
+                    {t('circulation.noOverdueLoans')}
                   </td>
                 </tr>
               ) : (
@@ -283,7 +287,7 @@ export default function CirculationPage() {
                           padding: '4px 10px',
                         }}
                       >
-                        Return
+                        {t('circulation.return')}
                       </button>
                     </td>
                   </tr>
@@ -295,7 +299,9 @@ export default function CirculationPage() {
       </section>
 
       <section style={{ marginBottom: 32 }}>
-        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>Check Out</h2>
+        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>
+          {t('circulation.checkOut')}
+        </h2>
         <form
           onSubmit={handleCheckout}
           className="form-panel"
@@ -307,7 +313,7 @@ export default function CirculationPage() {
         >
           <div>
             <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-              Copy *
+              {t('circulation.copy')} *
             </label>
             <select
               value={checkoutCopyId ?? ''}
@@ -315,7 +321,7 @@ export default function CirculationPage() {
               required
               style={{ width: '100%' }}
             >
-              <option value="">Select available copy</option>
+              <option value="">{t('circulation.selectCopy')}</option>
               {availableCopies.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.accession_number}
@@ -325,7 +331,7 @@ export default function CirculationPage() {
           </div>
           <div>
             <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-              Student *
+              {t('circulation.student')} *
             </label>
             <select
               value={checkoutStudentId ?? ''}
@@ -333,7 +339,7 @@ export default function CirculationPage() {
               required
               style={{ width: '100%' }}
             >
-              <option value="">Select active student</option>
+              <option value="">{t('circulation.selectStudent')}</option>
               {activeStudents.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.university_id} - {s.full_name}
@@ -342,28 +348,30 @@ export default function CirculationPage() {
             </select>
           </div>
           <button type="submit" className="btn-primary" disabled={checkoutSubmitting}>
-            {checkoutSubmitting ? 'Checking out…' : 'Check Out'}
+            {checkoutSubmitting ? t('circulation.checkingOut') : t('circulation.checkOutBtn')}
           </button>
         </form>
       </section>
 
       <section style={{ marginBottom: 32 }}>
-        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>On-Site Reading</h2>
+        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>
+          {t('circulation.onSiteReading')}
+        </h2>
         <table className="table">
           <thead>
             <tr>
-              <th>Copy</th>
-              <th>Title</th>
-              <th>Student</th>
-              <th>Started At</th>
-              <th>Actions</th>
+              <th>{t('circulation.copy')}</th>
+              <th>{t('circulation.title')}</th>
+              <th>{t('circulation.student')}</th>
+              <th>{t('circulation.checkedOut')}</th>
+              <th>{t('circulation.actions')}</th>
             </tr>
           </thead>
           <tbody>
             {readingSessions.length === 0 ? (
               <tr>
-                <td colSpan={5} style={{ textAlign: 'center', color: '#5b6470' }}>
-                  No active reading sessions.
+                <td colSpan={5} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
+                  {t('circulation.noReadingSessions')}
                 </td>
               </tr>
             ) : (
@@ -371,7 +379,7 @@ export default function CirculationPage() {
                 <tr key={s.id}>
                   <td>{s.accession_number}</td>
                   <td>{s.title}</td>
-                  <td>{s.student_name ?? '—'}</td>
+                  <td>{s.student_name ?? t('common.na')}</td>
                   <td>{new Date(s.started_at).toLocaleString()}</td>
                   <td>
                     <button
@@ -384,7 +392,7 @@ export default function CirculationPage() {
                         padding: '4px 10px',
                       }}
                     >
-                      Return to Shelf
+                      {t('circulation.returnToShelf')}
                     </button>
                   </td>
                 </tr>
@@ -405,7 +413,7 @@ export default function CirculationPage() {
         >
           <div>
             <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-              Copy *
+              {t('circulation.copy')} *
             </label>
             <select
               value={readingCopyId ?? ''}
@@ -413,7 +421,7 @@ export default function CirculationPage() {
               required
               style={{ width: '100%' }}
             >
-              <option value="">Select available copy</option>
+              <option value="">{t('circulation.selectCopy')}</option>
               {availableCopies.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.accession_number}
@@ -423,14 +431,14 @@ export default function CirculationPage() {
           </div>
           <div>
             <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-              Student (optional)
+              {t('circulation.studentOptional')}
             </label>
             <select
               value={readingStudentId ?? ''}
               onChange={(e) => setReadingStudentId(e.target.value ? Number(e.target.value) : null)}
               style={{ width: '100%' }}
             >
-              <option value="">No student</option>
+              <option value="">{t('circulation.studentNone')}</option>
               {activeStudents.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.university_id} - {s.full_name}
@@ -439,7 +447,7 @@ export default function CirculationPage() {
             </select>
           </div>
           <button type="submit" className="btn-primary" disabled={readingSubmitting}>
-            {readingSubmitting ? 'Starting…' : 'Start Reading Session'}
+            {readingSubmitting ? t('circulation.starting') : t('circulation.startReadingSession')}
           </button>
         </form>
       </section>

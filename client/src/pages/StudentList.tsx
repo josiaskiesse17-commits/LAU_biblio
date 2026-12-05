@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { studentsList, studentCreate, studentUpdate, Student } from '../lib/api';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function StudentList() {
+  const { t } = useTranslation();
   const [students, setStudents] = useState<Student[]>([]);
   const [error, setError] = useState('');
   const [adding, setAdding] = useState(false);
@@ -25,7 +27,7 @@ export default function StudentList() {
       const res = await studentsList();
       setStudents(res.students);
     } catch (err: any) {
-      setError(err.message || 'Failed to load students');
+      setError(err.message || t('errors.serverError'));
     }
   }
 
@@ -33,7 +35,7 @@ export default function StudentList() {
     e.preventDefault();
     setError('');
     if (!form.university_id || !form.full_name) {
-      setError('University ID and full name are required');
+      setError(t('studentList.errorSelectCopyStudent'));
       return;
     }
     try {
@@ -60,7 +62,7 @@ export default function StudentList() {
       setAdding(false);
       await loadStudents();
     } catch (err: any) {
-      setError(err.message || 'Failed to create student');
+      setError(err.message || t('errors.serverError'));
     }
   }
 
@@ -69,15 +71,15 @@ export default function StudentList() {
       await studentUpdate(id, updates);
       await loadStudents();
     } catch (err: any) {
-      setError(err.message || 'Failed to update student');
+      setError(err.message || t('errors.serverError'));
     }
   }
 
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Students</h1>
-        <p className="page-sub">Create and edit borrower records. University ID must be unique.</p>
+        <h1 className="page-title">{t('studentList.title')}</h1>
+        <p className="page-sub">{t('studentList.subtitle')}</p>
       </div>
       {error && (
         <div
@@ -98,7 +100,7 @@ export default function StudentList() {
           onClick={() => setAdding(true)}
           style={{ marginBottom: 16 }}
         >
-          + Add student
+          {t('studentList.addStudent')}
         </button>
       )}
       {adding && (
@@ -110,7 +112,7 @@ export default function StudentList() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                University ID *
+                {t('studentList.universityId')} *
               </label>
               <input
                 value={form.university_id}
@@ -121,7 +123,7 @@ export default function StudentList() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Full name *
+                {t('studentList.fullName')} *
               </label>
               <input
                 value={form.full_name}
@@ -134,7 +136,7 @@ export default function StudentList() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10 }}>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Faculty / department
+                {t('studentList.faculty')}
               </label>
               <input
                 value={form.faculty}
@@ -144,7 +146,7 @@ export default function StudentList() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Programme
+                {t('studentList.programme')}
               </label>
               <input
                 value={form.programme}
@@ -154,7 +156,7 @@ export default function StudentList() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Year
+                {t('studentList.year')}
               </label>
               <input
                 value={form.year}
@@ -164,22 +166,22 @@ export default function StudentList() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Active
+                {t('studentList.active')}
               </label>
               <select
                 value={form.is_active ? 'true' : 'false'}
                 onChange={(e) => setForm({ ...form, is_active: e.target.value === 'true' })}
                 style={{ width: '100%' }}
               >
-                <option value="true">Yes</option>
-                <option value="false">No</option>
+                <option value="true">{t('common.yes')}</option>
+                <option value="false">{t('common.no')}</option>
               </select>
             </div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Contact phone
+                {t('studentList.contactPhone')}
               </label>
               <input
                 value={form.contact_phone}
@@ -189,7 +191,7 @@ export default function StudentList() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Contact email
+                {t('studentList.contactEmail')}
               </label>
               <input
                 value={form.contact_email}
@@ -199,7 +201,7 @@ export default function StudentList() {
             </div>
           </div>
           <button type="submit" className="btn-primary">
-            Create student
+            {t('studentList.createStudent')}
           </button>
           <button
             type="button"
@@ -207,20 +209,20 @@ export default function StudentList() {
             onClick={() => setAdding(false)}
             style={{ background: '#e4e9f0', color: '#1c2430', marginLeft: 8 }}
           >
-            Cancel
+            {t('common.cancel')}
           </button>
         </form>
       )}
       <table className="table">
         <thead>
           <tr>
-            <th>University ID</th>
-            <th>Full name</th>
-            <th>Faculty</th>
-            <th>Programme</th>
-            <th>Year</th>
-            <th>Active</th>
-            <th>Actions</th>
+            <th>{t('studentList.table.universityId')}</th>
+            <th>{t('studentList.table.fullName')}</th>
+            <th>{t('studentList.table.faculty')}</th>
+            <th>{t('studentList.table.programme')}</th>
+            <th>{t('studentList.table.year')}</th>
+            <th>{t('studentList.table.active')}</th>
+            <th>{t('studentList.table.actions')}</th>
           </tr>
         </thead>
         <tbody>
@@ -228,17 +230,17 @@ export default function StudentList() {
             <tr key={s.id}>
               <td>{s.university_id}</td>
               <td>{s.full_name}</td>
-              <td>{s.faculty ?? '—'}</td>
-              <td>{s.programme ?? '—'}</td>
-              <td>{s.year ?? '—'}</td>
-              <td>{s.is_active ? 'Yes' : 'No'}</td>
+              <td>{s.faculty ?? t('common.na')}</td>
+              <td>{s.programme ?? t('common.na')}</td>
+              <td>{s.year ?? t('common.na')}</td>
+              <td>{s.is_active ? t('common.yes') : t('common.no')}</td>
               <td>
                 <button
                   className="btn-primary"
                   onClick={() => handleUpdate(s.id, { is_active: !s.is_active })}
                   style={{ fontSize: 12, padding: '4px 10px' }}
                 >
-                  {s.is_active ? 'Deactivate' : 'Activate'}
+                  {s.is_active ? t('studentList.deactivate') : t('studentList.activate')}
                 </button>
               </td>
             </tr>

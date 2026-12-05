@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { acquisitionsList, acquisitionCreate, titlesList, Title } from '../lib/api';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function AcquisitionList() {
+  const { t } = useTranslation();
   const [acquisitions, setAcquisitions] = useState<any[]>([]);
   const [titles, setTitles] = useState<Title[]>([]);
   const [error, setError] = useState('');
@@ -24,7 +26,7 @@ export default function AcquisitionList() {
       setAcquisitions(acqRes.acquisitions);
       setTitles(titleRes.titles);
     } catch (err: any) {
-      setError(err.message || 'Failed to load acquisitions');
+      setError(err.message || t('errors.serverError'));
     }
   }
 
@@ -32,7 +34,7 @@ export default function AcquisitionList() {
     e.preventDefault();
     setError('');
     if (!form.title_id || !form.acquisition_date) {
-      setError('Title and acquisition date are required');
+      setError(t('acquisitions.errorSelectCopyStudent'));
       return;
     }
     try {
@@ -53,7 +55,7 @@ export default function AcquisitionList() {
       setAdding(false);
       await loadData();
     } catch (err: any) {
-      setError(err.message || 'Failed to create acquisition');
+      setError(err.message || t('errors.serverError'));
     }
   }
 
@@ -62,8 +64,8 @@ export default function AcquisitionList() {
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Acquisitions</h1>
-        <p className="page-sub">Register purchases and donations for catalogue titles.</p>
+        <h1 className="page-title">{t('acquisitions.title')}</h1>
+        <p className="page-sub">{t('acquisitions.subtitle')}</p>
       </div>
       {error && (
         <div
@@ -84,7 +86,7 @@ export default function AcquisitionList() {
           onClick={() => setAdding(true)}
           style={{ marginBottom: 16 }}
         >
-          + Record acquisition
+          {t('acquisitions.addAcquisition')}
         </button>
       )}
       {adding && (
@@ -96,7 +98,7 @@ export default function AcquisitionList() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Title *
+                {t('acquisitions.titleLabel')} *
               </label>
               <select
                 value={form.title_id}
@@ -104,7 +106,7 @@ export default function AcquisitionList() {
                 required
                 style={{ width: '100%' }}
               >
-                <option value="">Select title</option>
+                <option value="">{t('acquisitions.titlePlaceholder')}</option>
                 {titles.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.title}
@@ -114,7 +116,7 @@ export default function AcquisitionList() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Source *
+                {t('acquisitions.source')} *
               </label>
               <select
                 value={form.source}
@@ -124,7 +126,7 @@ export default function AcquisitionList() {
               >
                 {sources.map((s) => (
                   <option key={s} value={s}>
-                    {s}
+                    {t(`acquisitions.sources.${s}`)}
                   </option>
                 ))}
               </select>
@@ -133,7 +135,7 @@ export default function AcquisitionList() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Acquisition date *
+                {t('acquisitions.acquisitionDate')} *
               </label>
               <input
                 type="date"
@@ -145,7 +147,7 @@ export default function AcquisitionList() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Supplier / donor
+                {t('acquisitions.supplierDonor')}
               </label>
               <input
                 value={form.supplier_donor}
@@ -155,19 +157,19 @@ export default function AcquisitionList() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Cost
+                {t('acquisitions.cost')}
               </label>
               <input
                 type="number"
                 value={form.cost}
                 onChange={(e) => setForm({ ...form, cost: e.target.value })}
-                placeholder="0.00"
+                placeholder={t('acquisitions.costPlaceholder')}
                 style={{ width: '100%' }}
               />
             </div>
           </div>
           <button type="submit" className="btn-primary">
-            Record acquisition
+            {t('acquisitions.recordAcquisition')}
           </button>
           <button
             type="button"
@@ -175,28 +177,28 @@ export default function AcquisitionList() {
             onClick={() => setAdding(false)}
             style={{ background: '#e4e9f0', color: '#1c2430', marginLeft: 8 }}
           >
-            Cancel
+            {t('common.cancel')}
           </button>
         </form>
       )}
       <table className="table">
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Title</th>
-            <th>Source</th>
-            <th>Supplier / donor</th>
-            <th>Cost</th>
+            <th>{t('acquisitions.table.date')}</th>
+            <th>{t('acquisitions.table.title')}</th>
+            <th>{t('acquisitions.table.source')}</th>
+            <th>{t('acquisitions.table.supplierDonor')}</th>
+            <th>{t('acquisitions.table.cost')}</th>
           </tr>
         </thead>
         <tbody>
           {acquisitions.map((a) => (
             <tr key={a.id}>
               <td>{a.acquisition_date}</td>
-              <td>{a.title ?? 'Unknown'}</td>
-              <td>{a.source}</td>
-              <td>{a.supplier_donor ?? '—'}</td>
-              <td>{a.cost !== null ? a.cost.toFixed(2) : '—'}</td>
+              <td>{a.title ?? t('copyList.table.unknown')}</td>
+              <td>{t(`acquisitions.sources.${a.source}`)}</td>
+              <td>{a.supplier_donor ?? t('common.na')}</td>
+              <td>{a.cost !== null ? a.cost.toFixed(2) : t('common.na')}</td>
             </tr>
           ))}
         </tbody>

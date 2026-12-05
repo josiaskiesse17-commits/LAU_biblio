@@ -7,12 +7,20 @@ import {
   Visit,
   studentsList,
 } from '../lib/api';
+import { useTranslation } from '../context/LanguageContext';
 
-function purposeLabel(purpose: string): string {
-  return purpose.replace(/_/g, ' ');
+function purposeLabel(purpose: string, t: (key: string) => string): string {
+  const keyMap: Record<string, string> = {
+    borrowing: 'visits.purposeBorrowing',
+    on_site_reading: 'visits.purposeOnSiteReading',
+    studying: 'visits.purposeStudying',
+    other: 'visits.purposeOther',
+  };
+  return t(keyMap[purpose] ?? purpose);
 }
 
 export default function VisitsPage() {
+  const { t } = useTranslation();
   const [activeVisits, setActiveVisits] = useState<Visit[]>([]);
   const [allVisits, setAllVisits] = useState<Visit[]>([]);
   const [students, setStudents] = useState<any[]>([]);
@@ -43,7 +51,7 @@ export default function VisitsPage() {
       setAllVisits(all);
       setStudents(studentRes);
     } catch (err: any) {
-      setError(err.message || 'Failed to load visits');
+      setError(err.message || t('visits.errorLoad'));
     } finally {
       setLoading(false);
     }
@@ -56,12 +64,12 @@ export default function VisitsPage() {
 
   const purposes: {
     value: 'borrowing' | 'on_site_reading' | 'studying' | 'other';
-    label: string;
+    labelKey: string;
   }[] = [
-    { value: 'borrowing', label: 'Borrowing' },
-    { value: 'on_site_reading', label: 'On-Site Reading' },
-    { value: 'studying', label: 'Studying' },
-    { value: 'other', label: 'Other' },
+    { value: 'borrowing', labelKey: 'visits.purposeBorrowing' },
+    { value: 'on_site_reading', labelKey: 'visits.purposeOnSiteReading' },
+    { value: 'studying', labelKey: 'visits.purposeStudying' },
+    { value: 'other', labelKey: 'visits.purposeOther' },
   ];
 
   async function handleCheckIn(e: React.FormEvent) {
@@ -74,10 +82,10 @@ export default function VisitsPage() {
         purpose: checkInPurpose,
         student_id: checkInStudentId,
       });
-      setSuccess('Visit checked in');
+      setSuccess(t('visits.successCheckIn'));
       await refresh();
     } catch (err: any) {
-      setError(err.message || 'Failed to check in visit');
+      setError(err.message || t('visits.errorCheckIn'));
     } finally {
       setCheckInSubmitting(false);
     }
@@ -88,18 +96,18 @@ export default function VisitsPage() {
     setSuccess('');
     try {
       await visitCheckOut(id);
-      setSuccess('Visit checked out');
+      setSuccess(t('visits.successCheckOut'));
       await refresh();
     } catch (err: any) {
-      setError(err.message || 'Failed to check out visit');
+      setError(err.message || t('visits.errorCheckOut'));
     }
   }
 
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Visits</h1>
-        <p className="page-sub">Record visitor check-ins and check-outs.</p>
+        <h1 className="page-title">{t('visits.title')}</h1>
+        <p className="page-sub">{t('visits.subtitle')}</p>
       </div>
 
       {error && (
@@ -131,33 +139,33 @@ export default function VisitsPage() {
 
       <section style={{ marginBottom: 32 }}>
         <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>
-          Active Visits (Checked In)
+          {t('visits.activeVisits')}
         </h2>
         {loading ? (
-          <p>Loading…</p>
+          <p>{t('common.loading')}</p>
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Time In</th>
-                <th>Purpose</th>
-                <th>Student</th>
-                <th>Actions</th>
+                <th>{t('visits.timeIn')}</th>
+                <th>{t('visits.purpose')}</th>
+                <th>{t('visits.student')}</th>
+                <th>{t('visits.actions')}</th>
               </tr>
             </thead>
             <tbody>
               {activeVisits.length === 0 ? (
                 <tr>
-                  <td colSpan={4} style={{ textAlign: 'center', color: '#5b6470' }}>
-                    No active visits.
+                  <td colSpan={4} style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
+                    {t('visits.noActiveVisits')}
                   </td>
                 </tr>
               ) : (
                 activeVisits.map((v) => (
                   <tr key={v.id}>
                     <td>{new Date(v.checked_in_at).toLocaleString()}</td>
-                    <td>{purposeLabel(v.purpose)}</td>
-                    <td>{v.student_name ?? '—'}</td>
+                    <td>{purposeLabel(v.purpose, t)}</td>
+                    <td>{v.student_name ?? t('common.na')}</td>
                     <td>
                       <button
                         className="btn-primary"
@@ -169,7 +177,7 @@ export default function VisitsPage() {
                           padding: '4px 10px',
                         }}
                       >
-                        Check Out
+                        {t('visits.checkOut')}
                       </button>
                     </td>
                   </tr>
@@ -181,7 +189,7 @@ export default function VisitsPage() {
       </section>
 
       <section style={{ marginBottom: 32 }}>
-        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>Check In</h2>
+        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>{t('visits.checkIn')}</h2>
         <form
           onSubmit={handleCheckIn}
           className="form-panel"
@@ -193,7 +201,7 @@ export default function VisitsPage() {
         >
           <div>
             <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-              Purpose *
+              {t('visits.purpose')} *
             </label>
             <select
               value={checkInPurpose}
@@ -203,21 +211,21 @@ export default function VisitsPage() {
             >
               {purposes.map((p) => (
                 <option key={p.value} value={p.value}>
-                  {p.label}
+                  {t(p.labelKey)}
                 </option>
               ))}
             </select>
           </div>
           <div>
             <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-              Student (optional)
+              {t('visits.studentOptional')}
             </label>
             <select
               value={checkInStudentId ?? ''}
               onChange={(e) => setCheckInStudentId(e.target.value ? Number(e.target.value) : null)}
               style={{ width: '100%' }}
             >
-              <option value="">No student</option>
+              <option value="">{t('visits.studentNone')}</option>
               {students.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.university_id} - {s.full_name}
@@ -226,32 +234,38 @@ export default function VisitsPage() {
             </select>
           </div>
           <button type="submit" className="btn-primary" disabled={checkInSubmitting}>
-            {checkInSubmitting ? 'Checking in…' : 'Check In'}
+            {checkInSubmitting ? t('visits.checkingIn') : t('visits.checkInBtn')}
           </button>
         </form>
       </section>
 
       <section>
-        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>Visit History</h2>
+        <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>
+          {t('visits.visitHistory')}
+        </h2>
         {allVisits.length === 0 ? (
-          <p style={{ color: '#5b6470' }}>No visit history.</p>
+          <p style={{ color: 'var(--color-text-muted)' }}>{t('visits.noVisitHistory')}</p>
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Time In</th>
-                <th>Time Out</th>
-                <th>Purpose</th>
-                <th>Student</th>
+                <th>{t('visits.timeIn')}</th>
+                <th>{t('visits.timeOut')}</th>
+                <th>{t('visits.purpose')}</th>
+                <th>{t('visits.student')}</th>
               </tr>
             </thead>
             <tbody>
               {allVisits.map((v) => (
                 <tr key={v.id}>
                   <td>{new Date(v.checked_in_at).toLocaleString()}</td>
-                  <td>{v.checked_out_at ? new Date(v.checked_out_at).toLocaleString() : '—'}</td>
-                  <td>{purposeLabel(v.purpose)}</td>
-                  <td>{v.student_name ?? '—'}</td>
+                  <td>
+                    {v.checked_out_at
+                      ? new Date(v.checked_out_at).toLocaleString()
+                      : t('common.na')}
+                  </td>
+                  <td>{purposeLabel(v.purpose, t)}</td>
+                  <td>{v.student_name ?? t('common.na')}</td>
                 </tr>
               ))}
             </tbody>

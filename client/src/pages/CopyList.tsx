@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { copiesList, copyCreate, copyUpdate, Title } from '../lib/api';
 import { titlesList } from '../lib/api';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function CopyList() {
+  const { t } = useTranslation();
   const [copies, setCopies] = useState<any[]>([]);
   const [titles, setTitles] = useState<Title[]>([]);
   const [error, setError] = useState('');
@@ -25,7 +27,7 @@ export default function CopyList() {
       setCopies(copyRes.copies);
       setTitles(titleRes.titles);
     } catch (err: any) {
-      setError(err.message || 'Failed to load copies');
+      setError(err.message || t('errors.serverError'));
     }
   }
 
@@ -33,7 +35,7 @@ export default function CopyList() {
     e.preventDefault();
     setError('');
     if (!form.title_id || !form.accession_number) {
-      setError('Title and accession number are required');
+      setError(t('copyList.errorSelectCopyStudent'));
       return;
     }
     try {
@@ -54,7 +56,7 @@ export default function CopyList() {
       setAdding(false);
       await loadData();
     } catch (err: any) {
-      setError(err.message || 'Failed to create copy');
+      setError(err.message || t('errors.serverError'));
     }
   }
 
@@ -63,7 +65,7 @@ export default function CopyList() {
       await copyUpdate(id, updates);
       await loadData();
     } catch (err: any) {
-      setError(err.message || 'Failed to update copy');
+      setError(err.message || t('errors.serverError'));
     }
   }
 
@@ -72,8 +74,8 @@ export default function CopyList() {
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Copies</h1>
-        <p className="page-sub">Each physical copy needs a unique accession/barcode number.</p>
+        <h1 className="page-title">{t('copyList.title')}</h1>
+        <p className="page-sub">{t('copyList.subtitle')}</p>
       </div>
       {error && (
         <div
@@ -94,7 +96,7 @@ export default function CopyList() {
           onClick={() => setAdding(true)}
           style={{ marginBottom: 16 }}
         >
-          + Add copy
+          {t('copyList.addCopy')}
         </button>
       )}
       {adding && (
@@ -106,7 +108,7 @@ export default function CopyList() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Title *
+                {t('copyList.titleLabel')} *
               </label>
               <select
                 value={form.title_id}
@@ -114,7 +116,7 @@ export default function CopyList() {
                 required
                 style={{ width: '100%' }}
               >
-                <option value="">Select title</option>
+                <option value="">{t('copyList.titlePlaceholder')}</option>
                 {titles.map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.title}
@@ -124,7 +126,7 @@ export default function CopyList() {
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Accession/barcode *
+                {t('copyList.accessionNumber')} *
               </label>
               <input
                 value={form.accession_number}
@@ -137,7 +139,7 @@ export default function CopyList() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10 }}>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Status
+                {t('copyList.status')}
               </label>
               <select
                 value={form.status}
@@ -146,36 +148,36 @@ export default function CopyList() {
               >
                 {statuses.map((s) => (
                   <option key={s} value={s}>
-                    {s.replace(/_/g, ' ')}
+                    {t(`copyList.statuses.${s}`)}
                   </option>
                 ))}
               </select>
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Condition
+                {t('copyList.condition')}
               </label>
               <input
                 value={form.condition}
                 onChange={(e) => setForm({ ...form, condition: e.target.value })}
-                placeholder="e.g. good"
+                placeholder={t('copyList.conditionPlaceholder')}
                 style={{ width: '100%' }}
               />
             </div>
             <div>
               <label style={{ display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 600 }}>
-                Shelf location
+                {t('copyList.shelfLocation')}
               </label>
               <input
                 value={form.shelf_location}
                 onChange={(e) => setForm({ ...form, shelf_location: e.target.value })}
-                placeholder="e.g. A-12"
+                placeholder={t('copyList.shelfPlaceholder')}
                 style={{ width: '100%' }}
               />
             </div>
           </div>
           <button type="submit" className="btn-primary">
-            Create copy
+            {t('copyList.createCopy')}
           </button>
           <button
             type="button"
@@ -183,19 +185,19 @@ export default function CopyList() {
             onClick={() => setAdding(false)}
             style={{ background: '#e4e9f0', color: '#1c2430', marginLeft: 8 }}
           >
-            Cancel
+            {t('common.cancel')}
           </button>
         </form>
       )}
       <table className="table">
         <thead>
           <tr>
-            <th>Accession number</th>
-            <th>Title</th>
-            <th>Status</th>
-            <th>Condition</th>
-            <th>Shelf location</th>
-            <th>Actions</th>
+            <th>{t('copyList.table.accessionNumber')}</th>
+            <th>{t('copyList.table.title')}</th>
+            <th>{t('copyList.table.status')}</th>
+            <th>{t('copyList.table.condition')}</th>
+            <th>{t('copyList.table.shelfLocation')}</th>
+            <th>{t('copyList.table.actions')}</th>
           </tr>
         </thead>
         <tbody>
@@ -204,19 +206,19 @@ export default function CopyList() {
             return (
               <tr key={c.id}>
                 <td>{c.accession_number}</td>
-                <td>{title?.title ?? 'Unknown'}</td>
-                <td>{c.status.replace(/_/g, ' ')}</td>
-                <td>{c.condition ?? '—'}</td>
-                <td>{c.shelf_location ?? '—'}</td>
+                <td>{title?.title ?? t('copyList.table.unknown')}</td>
+                <td>{t(`copyList.statuses.${c.status}`)}</td>
+                <td>{c.condition ?? t('common.na')}</td>
+                <td>{c.shelf_location ?? t('common.na')}</td>
                 <td>
-                  {['available', 'on_loan', 'in_library_use', 'lost', 'withdrawn'].map((s) => (
+                  {statuses.map((s) => (
                     <button
                       key={s}
                       className="btn-primary"
                       onClick={() => handleUpdate(c.id, { status: s })}
                       style={{ fontSize: 11, padding: '3px 8px', marginRight: 4 }}
                     >
-                      {s.replace(/_/g, ' ')}
+                      {t(`copyList.statuses.${s}`)}
                     </button>
                   ))}
                 </td>

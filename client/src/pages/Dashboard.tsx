@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
 import { dashboardData } from '../lib/api';
 import { DashboardCounts, RecentActivity } from '../lib/api';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function Dashboard() {
+  const { t } = useTranslation();
   const [counts, setCounts] = useState<DashboardCounts>({
     titles: 0,
     availableCopies: 0,
@@ -22,7 +24,7 @@ export default function Dashboard() {
         setCounts(res.counts);
         setRecent(res.recent);
       } catch (err: any) {
-        setError(err.message || 'Failed to load dashboard');
+        setError(err.message || t('errors.serverError'));
       } finally {
         setLoading(false);
       }
@@ -30,11 +32,11 @@ export default function Dashboard() {
     loadData();
   }, []);
 
-  function statCard(label: string, value: number, hint?: string) {
+  function statCard(labelKey: string, value: number, hintKey?: string) {
     return (
       <div
         style={{
-          background: '#fff',
+          background: 'var(--color-surface)',
           border: '1px solid var(--color-border)',
           borderRadius: 'var(--radius)',
           padding: 20,
@@ -43,25 +45,25 @@ export default function Dashboard() {
         <div
           style={{
             fontSize: 12,
-            color: '#5b6470',
+            color: 'var(--color-text-muted)',
             textTransform: 'uppercase',
             letterSpacing: '0.4px',
             fontWeight: 700,
             marginBottom: 8,
           }}
         >
-          {label}
+          {t(labelKey)}
         </div>
         <div style={{ fontSize: 32, fontWeight: 700 }}>{value}</div>
-        {hint && (
+        {hintKey && (
           <div
             style={{
               fontSize: 12,
-              color: '#5b6470',
+              color: 'var(--color-text-muted)',
               marginTop: 6,
             }}
           >
-            {hint}
+            {t(hintKey)}
           </div>
         )}
       </div>
@@ -71,8 +73,8 @@ export default function Dashboard() {
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Dashboard</h1>
-        <p className="page-sub">Current library status at a glance.</p>
+        <h1 className="page-title">{t('dashboard.title')}</h1>
+        <p className="page-sub">{t('dashboard.subtitle')}</p>
       </div>
 
       {error && (
@@ -90,7 +92,7 @@ export default function Dashboard() {
       )}
 
       {loading ? (
-        <p>Loading…</p>
+        <p>{t('common.loading')}</p>
       ) : (
         <>
           <div
@@ -101,44 +103,51 @@ export default function Dashboard() {
               marginBottom: 32,
             }}
           >
-            {statCard('Titles', counts.titles)}
-            {statCard('Available Copies', counts.availableCopies)}
-            {statCard('Active Loans', counts.activeLoans)}
+            {statCard('dashboard.titles', counts.titles)}
+            {statCard('dashboard.availableCopies', counts.availableCopies)}
+            {statCard('dashboard.activeLoans', counts.activeLoans)}
             {statCard(
-              'Overdue Loans',
+              'dashboard.overdueLoans',
               counts.overdueLoans,
-              counts.overdueLoans > 0 ? 'Needs attention' : 'All clear',
+              counts.overdueLoans > 0
+                ? 'dashboard.overdueHintAttention'
+                : 'dashboard.overdueHintClear',
             )}
-            {statCard("Today's Visits", counts.todaysVisits)}
+            {statCard('dashboard.todaysVisits', counts.todaysVisits)}
           </div>
 
           <section>
-            <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>Recent Activity</h2>
+            <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12 }}>
+              {t('dashboard.recentActivity')}
+            </h2>
             <table className="table">
               <thead>
                 <tr>
-                  <th>Time</th>
-                  <th>Staff</th>
-                  <th>Action</th>
-                  <th>Target</th>
-                  <th>Detail</th>
+                  <th>{t('dashboard.table.time')}</th>
+                  <th>{t('dashboard.table.staff')}</th>
+                  <th>{t('dashboard.table.action')}</th>
+                  <th>{t('dashboard.table.target')}</th>
+                  <th>{t('dashboard.table.detail')}</th>
                 </tr>
               </thead>
               <tbody>
                 {recent.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: 'center', color: '#5b6470' }}>
-                      No recent activity.
+                    <td
+                      colSpan={5}
+                      style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}
+                    >
+                      {t('dashboard.noRecentActivity')}
                     </td>
                   </tr>
                 ) : (
                   recent.map((a) => (
                     <tr key={a.id}>
                       <td>{new Date(a.occurred_at).toLocaleString()}</td>
-                      <td>{a.staff_username ?? 'System'}</td>
+                      <td>{a.staff_username ?? t('common.system')}</td>
                       <td>{a.action.replace(/_/g, ' ')}</td>
-                      <td>{a.target ?? '—'}</td>
-                      <td>{a.detail ?? '—'}</td>
+                      <td>{a.target ?? t('common.na')}</td>
+                      <td>{a.detail ?? t('common.na')}</td>
                     </tr>
                   ))
                 )}

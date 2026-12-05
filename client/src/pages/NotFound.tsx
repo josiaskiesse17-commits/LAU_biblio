@@ -1,14 +1,16 @@
 import { Link } from 'react-router-dom';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function NotFound() {
+  const { t } = useTranslation();
   return (
     <div>
       <div className="page-header">
-        <h1 className="page-title">Page not found</h1>
-        <p className="page-sub">The requested section does not exist yet.</p>
+        <h1 className="page-title">{t('notFound.title')}</h1>
+        <p className="page-sub">{t('notFound.subtitle')}</p>
       </div>
       <p>
-        <Link to="/">Return to Dashboard</Link>
+        <Link to="/">{t('notFound.returnToDashboard')}</Link>
       </p>
     </div>
   );

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from '../context/LanguageContext';
 
 export default function SignIn() {
+  const { t } = useTranslation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -20,7 +22,7 @@ export default function SignIn() {
       await signIn(username, password);
       navigate('/');
     } catch (err: any) {
-      setError(err.message || 'Sign-in failed');
+      setError(err.message || t('errors.notSignedIn'));
     } finally {
       setSubmitting(false);
     }
@@ -30,8 +32,8 @@ export default function SignIn() {
     <div className="auth-layout">
       <div className="auth-card">
         <div className="page-header">
-          <h1 className="page-title">Sign in</h1>
-          <p className="page-sub">Enter your staff username and password.</p>
+          <h1 className="page-title">{t('signIn.title')}</h1>
+          <p className="page-sub">{t('signIn.subtitle')}</p>
         </div>
         {setupAlreadyDone && (
           <div
@@ -43,7 +45,7 @@ export default function SignIn() {
               marginBottom: 16,
             }}
           >
-            Setup is already complete. Sign in with your administrator account.
+            {t('signIn.setupDone')}
           </div>
         )}
         {error && (
@@ -65,13 +67,13 @@ export default function SignIn() {
               htmlFor="username"
               style={{ display: 'block', marginBottom: 6, fontWeight: 600, fontSize: 13 }}
             >
-              Username
+              {t('nav.username')}
             </label>
             <input
               id="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Username"
+              placeholder={t('signIn.usernamePlaceholder')}
               required
               style={{ width: '100%' }}
             />
@@ -81,20 +83,20 @@ export default function SignIn() {
               htmlFor="password"
               style={{ display: 'block', marginBottom: 6, fontWeight: 600, fontSize: 13 }}
             >
-              Password
+              {t('nav.password')}
             </label>
             <input
               id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password"
+              placeholder={t('signIn.passwordPlaceholder')}
               required
               style={{ width: '100%' }}
             />
           </div>
           <button type="submit" className="btn-primary" disabled={submitting}>
-            {submitting ? 'Signing in…' : 'Sign in'}
+            {submitting ? t('signIn.signingIn') : t('signIn.signIn')}
           </button>
         </form>
       </div>
